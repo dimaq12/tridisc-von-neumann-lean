@@ -1,0 +1,881 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{problem}[theorem]{Problem}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{remark}[theorem]{Remark}
+
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\SA}{\textup{SA}}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\DD}{\mathbb{D}}
+\newcommand{\TT}{\mathbb{T}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\cH}{\mathcal{H}}
+\usepackage{url}
+\makeatletter
+\def\UrlBreaks{\do\.}
+\makeatother
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\setlength{\emergencystretch}{3em}
+
+\title[Lower bounds for the tridisc von Neumann constant]{Lower bounds for the tridisc von Neumann constant via graded Gorenstein models}
+
+\subjclass[2020]{Primary 47A13; Secondary 47A30, 47A60, 13H10}
+\keywords{von Neumann's inequality, And\^o's inequality, commuting contractions, tridisc, Schur--Agler norm, Gorenstein algebra, Waring rank}
+
+\begin{document}
+
+\begin{abstract}
+  Let $C(3,n)$ be the smallest constant such that $\|p(T)\| \le C(3,n) \|p\|_\infty$ for every
+  homogeneous polynomial $p$ of degree $n$ in three variables and every triple $T$ of commuting contractions
+  on Hilbert space, and let $C(3)$ be the corresponding constant for arbitrary polynomials.
+  We show that $C(3) \ge C(3,16) \ge 1.3946$; the best lower bound in the literature
+  that we are aware of is $C(3,2) \ge 1.2313$, due to Grinshpan, Kaliuzhnyi-Verbovetskyi and Woerdeman.
+  The operators are multiplication operators on the graded Gorenstein algebras
+  $\mathbb{C}[z_1,z_2,z_3]/\operatorname{Ann}(\tau)$ attached to linear functionals $\tau$ of Waring rank three,
+  and the bound is certified in exact arithmetic.
+  We also record the explicit estimate $\sup_n C(3,n) \le 21.38$, obtained by choosing the
+  parameters in Hartz's proof of $\sup_n C(3,n) < \infty$, and a rigidity property of square-zero operators which
+  shows that the lower bound cannot be improved on the same models by composing with self-maps of the disc.
+  The proofs of the main results are formalized in Lean~4 using Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Von Neumann's inequality \cite{vonNeumann1951} shows that if $T$ is a contraction on a Hilbert space $\cH$, then
+$\|p(T)\| \le \sup_{z \in \DD} |p(z)|$ for every polynomial $p \in \CC[z]$.
+And\^o \cite{Ando1963pair} extended this inequality to pairs of commuting contractions and polynomials in two variables.
+For three or more commuting contractions the inequality fails, as the examples of
+Kaijser--Varopoulos \cite{Varopoulos1974inequality} and Crabb--Davie \cite{Crabb1975vonNeumann} show.
+Holbrook \cite{Holbrook2001Schur} found counterexamples on $\CC^4$, whereas Knese \cite{Knese2016vonNeumann3x3}
+showed that the inequality holds for commuting contractions on $\CC^3$, using a result of
+Kosi\'nski \cite{Kosinski2015ThreePoint}.
+It is not known whether von Neumann's inequality for three commuting contractions holds up to a constant;
+see \cite[Chapter~1]{Pisier2001Similarity} and \cite[Chapter~5]{Paulsen2002Completely}.
+
+Following Hartz \cite{Hartz2025vonNeumann} and Hartz--Wang \cite{Hartz2026SchurAgler}, let $C(d,n) \in [1,\infty]$ be the smallest constant such that
+\begin{equation*}
+  \|p(T)\| \le C(d,n) \sup_{z \in \DD^d} |p(z)|
+\end{equation*}
+for every homogeneous polynomial $p \in \CC[z_1,\ldots,z_d]$ of degree $n$ and every $d$-tuple $T = (T_1,\ldots,T_d)$
+of commuting contractions on a Hilbert space, and let $C(d)$ be the analogous constant for arbitrary polynomials.
+Thus $C(d) = \sup\{\|p\|_{\SA}/\|p\|_\infty : p \neq 0\}$, where $\|p\|_{\SA}$ is the Schur--Agler norm.
+By the inequalities of von Neumann and And\^o, $C(1) = C(2) = 1$.
+Dixon \cite{Dixon1976degree} established upper and lower bounds for $C(d,n)$ as $d \to \infty$; see also
+\cite{Galicer2018Asymptotic}. Hartz \cite[Theorem~1.1]{Hartz2025vonNeumann} proved that
+$C(d,n) \lesssim_d (\log(n+1))^{d-3}$ for $d \ge 3$; in particular $\sup_n C(3,n) < \infty$,
+with the explicit estimate $C(3,n) \le 49\sqrt{6} \le 121$ \cite[Remark~3.6]{Hartz2025vonNeumann}.
+Whether $C(3) < \infty$ remains open.
+
+On the side of lower bounds, the known counterexamples to von Neumann's inequality in three variables all use homogeneous polynomials.
+Hartz \cite{Hartz2025vonNeumann} remarks that the best known lower bound appears to be
+\begin{equation*}
+  C(3,2) \ge \frac{1}{3} \sqrt{\frac{35 + 13 \sqrt{13}}{6}} \approx 1.2313,
+\end{equation*}
+which is due to Grinshpan, Kaliuzhnyi-Verbovetskyi and Woerdeman \cite[Proposition~6.1]{Grinshpan2013Norm}.
+Our first result improves the lower bound for $C(3)$.
+
+\begin{theorem}
+  \label{thm:main_lower}
+  There exist a homogeneous polynomial $p \in \CC[z_1,z_2,z_3]$ of degree $16$ with Gaussian-rational coefficients
+  and three commuting contractions $T_1,T_2,T_3$ on $\CC^{51}$ with Gaussian-rational entries such that
+  \begin{equation*}
+    \|p(T)\| \ge \frac{6973}{5000} \|p\|_\infty .
+  \end{equation*}
+  Consequently, $C(3) \ge C(3,16) \ge 6973/5000 = 1.3946$.
+  Similarly, there exist such $p$ of degree $13$ and $T$ on $\CC^{42}$ with $\|p(T)\| \ge \frac{13837}{10000} \|p\|_\infty$, so that
+  $C(3,13) \ge 1.3837$.
+\end{theorem}
+
+The bound $C(3,2) \ge 1.2313$ is not improved by Theorem \ref{thm:main_lower}; our polynomials have larger degree.
+Since $C$ is supermultiplicative under taking products of polynomials in disjoint sets of variables, we obtain the following consequence.
+
+\begin{corollary}
+  \label{cor:tensor}
+  For every $m \in \NN$, $C(3m) \ge (6973/5000)^m$.
+\end{corollary}
+
+The operators of Theorem \ref{thm:main_lower} are graded: $\CC^{51}$ is an orthogonal sum of levels
+indexed by $k = 0,\ldots,16$, and each $T_i$ maps level $k$ to level $k+1$.
+They arise as multiplication operators on the apolar algebra $A_\tau = \CC[z_1,z_2,z_3]/\Ann(\tau)$ of a linear functional
+$\tau(f) = \sum_{j=1}^3 \lambda_j f(\xi^{(j)})$ of Waring rank three on forms of degree $n$, equipped with
+a graded inner product for which multiplication by each $z_i$ is contractive (Section \ref{sec:models}).
+Such algebras are graded Artinian Gorenstein algebras with Hilbert function $(1,3,\ldots,3,1)$ in the sense of Macaulay;
+see \cite{Iarrobino1999PowerSums}.
+The relevant precursors are the convex description of the Schur--Agler norm of a homogeneous polynomial
+by graded positive operators due to Hartz and Wang \cite[Lemma~3.4]{Hartz2026SchurAgler}, together with
+their semidefinite programming approach and their description of the classical examples
+\cite[Sections~6, 8 and 9]{Hartz2026SchurAgler}, and Knese's work on testing von Neumann inequalities with nilpotent matrices
+\cite{Knese2025Testing}. The models of Section~\ref{sec:models} are nilpotent tuples in the sense of
+\cite{Knese2025Testing}, and they correspond to graded operators in the cone of \cite{Hartz2026SchurAgler} with one-dimensional top level.
+Hartz and Wang do not use the language of Gorenstein algebras, and the interpretation in terms of Waring rank is ours.
+
+The data in Theorem \ref{thm:main_lower} were found by numerical optimization over Waring-rank-three functionals combined with a semidefinite program
+for the inner product, and then rounded to an exact certificate. The numerical search is not part of the proof.
+The proof consists of finitely many identities between integers, which are described in Section~\ref{sec:certificates}.
+
+Our second result makes the constant in Hartz's theorem explicit.
+Let $c_l = 4^{-l}\binom{2l}{l}$ be the Taylor coefficients of $(1-z)^{-1/2}$ and let $K_q = \sum_{l<q} c_l^2$.
+
+\begin{theorem}
+  \label{thm:upper}
+  For every $n \ge 1$,
+  \begin{equation*}
+    C(3,n) \le 9 K_9 + 4 K_3 = \frac{22951233041}{2^{30}} < 21.38 .
+  \end{equation*}
+\end{theorem}
+
+The proof is Hartz's proof with a different choice of the splitting and of the factorization in the band-limited estimate; see Section~\ref{sec:upper}.
+We stress that for each fixed $n$ a better estimate is available. Indeed, Hartz's Proposition~3.1 together with his Theorem~2.8
+\cite{Hartz2025vonNeumann} gives $\|p\|_{\SA} \le (2 + \frac{1}{\pi}\log(n+1)) \|p\|_\infty$ for all polynomials
+$p \in \CC[z_1,z_2,z_3]$ of degree at most $n$, and this is smaller than $21.38$ for all $n \le 2.7 \cdot 10^{26}$.
+The point of Theorem \ref{thm:upper} is that the constant is uniform in $n$.
+
+Our third result concerns square-zero operators.
+
+\begin{theorem}
+  \label{thm:square_zero}
+  Let $A$ be a bounded operator on a Hilbert space with $A^2 = 0$ and $\|A\| \le r$, where $r \ge 1$.
+  Then $\|q(A)\| \le r$ for every polynomial $q \in \CC[w]$ with $\sup_{w \in \DD}|q(w)| \le 1$.
+\end{theorem}
+
+On the graded models above, $p(T)^2 = 0$ for every homogeneous $p$ of degree $n \ge 1$.
+Theorem \ref{thm:square_zero} therefore shows that the inhomogeneous polynomials $q \circ p$, where $q$ maps the disc into itself, do not have a larger
+von Neumann ratio than $p$ on the same model (Corollary \ref{cor:composition}).
+
+\subsection*{Formalization}
+Theorems \ref{thm:main_lower}, \ref{thm:upper} and \ref{thm:square_zero}, Corollary \ref{cor:tensor} and
+Propositions \ref{prop:hilbert}, \ref{prop:log} are formalized in Lean~4 \cite{deMouraUllrich2021Lean4} using
+Mathlib \cite{Mathlib2020}; this includes a proof of And\^o's inequality for commuting contractions on Hilbert spaces of arbitrary dimension.
+Appendix~\ref{app:lean} lists the corresponding Lean identifiers.
+All numerical values that are not covered by the formalization are labelled as numerical.
+The Lean sources are available at \url{https://github.com/dimaq12/tridisc-von-neumann-lean} (companion library: \url{https://github.com/dimaq12/operator-theory-lean}).
+
+\subsection*{Organization}
+Section~\ref{sec:prelim} collects definitions and elementary lemmas.
+Section~\ref{sec:models} describes the graded Gorenstein models.
+Section~\ref{sec:certificates} describes the exact certificates and proves Theorem~\ref{thm:main_lower}.
+Section~\ref{sec:square_zero} proves Theorem~\ref{thm:square_zero}, and Section~\ref{sec:upper} proves Theorem~\ref{thm:upper}.
+Section~\ref{sec:open} states open problems.
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+Throughout, $\DD$ is the open unit disc, $\TT$ the unit circle and
+$\|p\|_\infty = \sup_{z \in \DD^d} |p(z)|$ for $p \in \CC[z_1,\ldots,z_d]$; by continuity this is also the maximum of $|p|$ over $\overline{\DD}^d$.
+We write $P_n$ for the space of homogeneous polynomials of degree $n$ in $z = (z_1,z_2,z_3)$.
+For a $d$-tuple $T$ of commuting operators, $p(T)$ is defined by the polynomial functional calculus.
+The Schur--Agler norm is $\|p\|_{\SA} = \sup \|p(T)\|$, the supremum being taken over all
+$d$-tuples $T$ of commuting contractions on Hilbert spaces.
+Hartz and Wang \cite{Hartz2026SchurAgler} take the supremum over strict contractions; for polynomials the two definitions agree,
+since $\|p(T)\| = \lim_{c \to 1^-} \|p(cT)\|$.
+Thus
+\begin{gather*}
+  C(d) = \sup_{p \neq 0} \frac{\|p\|_{\SA}}{\|p\|_\infty}, \qquad
+  C(d,n) = \sup_{0 \neq p \in P_{d,n}} \frac{\|p\|_{\SA}}{\|p\|_\infty}, \\
+  C(3,\le N) = \sup \Big\{ \frac{\|p\|_{\SA}}{\|p\|_\infty} : p \in \CC[z_1,z_2,z_3] \setminus \{0\},\ \deg p \le N \Big\},
+\end{gather*}
+where $P_{d,n}$ denotes the homogeneous polynomials of degree $n$ in $d$ variables.
+Clearly $C(3,n) \le C(3,\le N) \le C(3) = \sup_N C(3,\le N)$ for $n \le N$.
+
+For lower bounds it suffices to consider matrices.
+
+\begin{proposition}
+  \label{prop:hilbert}
+  Let $T = (T_1,\ldots,T_d)$ be commuting contractions on $\CC^N$ (with the Euclidean norm) and let $p \in \CC[z_1,\ldots,z_d]$.
+  Then $\|p(T)\| \le C(d) \|p\|_\infty$, where $C(d)$ is defined, as in \cite{Hartz2026SchurAgler}, as the supremum of $\|p(S)\|/\|p\|_\infty$ over
+  commuting $d$-tuples $S$ of strict contractions on complex Hilbert spaces.
+\end{proposition}
+
+\begin{proof}
+  For $0 < c < 1$ the tuple $cT$ consists of commuting strict contractions, so $\|p(cT)\| \le C(d)\|p\|_\infty$.
+  The map $c \mapsto p(cT)$ is a polynomial in $c$ with matrix coefficients, hence continuous, and letting $c \to 1^-$ gives the claim.
+\end{proof}
+
+The next lemma is the elementary tensor product argument; compare the discussion of the growth of $C(d)$ in \cite{Varopoulos1974inequality,Dixon1976degree}.
+
+\begin{lemma}
+  \label{lem:tensor}
+  Let $T = (T_1,\ldots,T_{d_1})$ and $U = (U_1,\ldots,U_{d_2})$ be tuples of commuting contractions on $\CC^{N_1}$ and $\CC^{N_2}$,
+  let $p \in \CC[z_1,\ldots,z_{d_1}]$ and $q \in \CC[w_1,\ldots,w_{d_2}]$ with $\|p\|_\infty, \|q\|_\infty \le 1$, and let $x \in \CC^{N_1}$, $y \in \CC^{N_2}$
+  be unit vectors. Then the $(d_1+d_2)$-tuple $S = (T_1 \otimes I, \ldots, T_{d_1} \otimes I, I \otimes U_1, \ldots, I \otimes U_{d_2})$
+  consists of commuting contractions on $\CC^{N_1} \otimes \CC^{N_2}$, the polynomial $(p \otimes q)(z,w) = p(z) q(w)$
+  satisfies $\|p \otimes q\|_\infty \le 1$, and
+  \begin{equation*}
+    \|(p \otimes q)(S) (x \otimes y)\| = \|p(T)x\| \, \|q(U) y\|.
+  \end{equation*}
+  In particular, $C(d_1) C(d_2) \le C(d_1+d_2)$.
+\end{lemma}
+
+\begin{proof}
+  The operators $T_i \otimes I$ and $I \otimes U_k$ are contractions and commute with each other.
+  Since $|p(z) q(w)| \le 1$ on $\DD^{d_1} \times \DD^{d_2}$, we have $\|p \otimes q\|_\infty \le 1$.
+  The functional calculus is multiplicative, so $(p \otimes q)(S) = (p(T) \otimes I)(I \otimes q(U)) = p(T) \otimes q(U)$, and
+  $\|(p(T)\otimes q(U))(x \otimes y)\| = \|p(T) x\| \|q(U) y\|$.
+  Taking suprema over $T,U,p,q,x,y$ and using Proposition \ref{prop:hilbert} together with the fact that it suffices to test $C(d)$ on matrices
+  \cite[Proposition~1.2]{Hartz2026SchurAgler} gives the final assertion.
+\end{proof}
+
+For homogeneous polynomials in three variables, the supremum norm can be computed on the two-torus.
+
+\begin{lemma}
+  \label{lem:dehom}
+  Let $p \in P_n$, let $q(u,v) = p(u,v,1)$ and $M \ge 0$. If $|q(u,v)| \le M$ for all $(u,v) \in \TT^2$, then $\|p\|_\infty \le M$.
+\end{lemma}
+
+\begin{proof}
+  If $z = (z_1,z_2,z_3) \in \TT^3$, then $p(z) = z_3^n\, q(z_1/z_3, z_2/z_3)$ by homogeneity, and hence $|p(z)| \le M$.
+  Thus $|p| \le M$ on $\TT^3$.
+  Applying the maximum modulus principle in $z_3$, then in $z_2$, then in $z_1$, we obtain $|p| \le M$ on $\overline{\DD}^3$.
+\end{proof}
+
+\section{Graded Gorenstein models}
+\label{sec:models}
+
+Let $n \ge 1$ and let $\tau$ be a nonzero linear functional on $P_n$. For $0 \le k \le n$ let
+\begin{equation*}
+  \Ann_k(\tau) = \{ f \in P_k : \tau(f g) = 0 \text{ for all } g \in P_{n-k} \},
+\end{equation*}
+and let $\Ann_k(\tau) = P_k$ for $k > n$. If $f \in \Ann_k(\tau)$, then $z_i f \in \Ann_{k+1}(\tau)$, since
+$\tau(z_i f g) = \tau(f \cdot z_i g)$. Hence $\Ann(\tau) = \bigoplus_k \Ann_k(\tau)$ is a homogeneous ideal of $\CC[z_1,z_2,z_3]$, and
+\begin{equation*}
+  A_\tau = \CC[z_1,z_2,z_3]/\Ann(\tau) = \bigoplus_{k=0}^n A_k, \qquad A_k = P_k/\Ann_k(\tau),
+\end{equation*}
+is a graded algebra. By construction the pairing $A_k \times A_{n-k} \to \CC$, $([f],[g]) \mapsto \tau(fg)$, is nondegenerate.
+In particular $A_0 \cong \CC$ and $A_n \cong \CC$ via $[f] \mapsto \tau(f)$. In Macaulay's terminology,
+$A_\tau$ is the graded Artinian Gorenstein algebra with dual generator $\tau$, its socle is $A_n$,
+and $k \mapsto \dim A_k$ is its Hilbert function \cite{Iarrobino1999PowerSums}.
+We only use the elementary facts just stated.
+
+Let $\varepsilon \in A_n$ be the class with $\tau(\varepsilon) = 1$.
+Multiplication by $z_i$ defines linear maps $M_{i}: A_k \to A_{k+1}$.
+
+\begin{proposition}
+  \label{prop:graded_model}
+  Equip each $A_k$ with an inner product and let $\cH_\tau = \bigoplus_{k=0}^n A_k$ be the orthogonal sum.
+  Let $T_i$ be multiplication by $z_i$ on $\cH_\tau$, $i=1,2,3$. Then:
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item $T_1,T_2,T_3$ commute, and $T^\alpha = 0$ whenever $|\alpha| > n$;
+    \item for every $p \in P_n$, $p(T)[1] = \tau(p)\, \varepsilon$, and $p(T)$ vanishes on $\bigoplus_{k \ge 1} A_k$;
+      in particular $p(T)^2 = 0$ and
+      \begin{equation*}
+        \|p(T)\| = |\tau(p)| \, \frac{\|\varepsilon\|}{\|[1]\|} ;
+      \end{equation*}
+    \item each $T_i$ is a contraction if and only if each block $M_i : A_k \to A_{k+1}$, $0 \le k < n$, is a contraction.
+  \end{enumerate}
+  Consequently, if all blocks are contractions, then $|\tau(p)| \,\|\varepsilon\| / \|[1]\| \le C(3,n) \|p\|_\infty$ for all $p \in P_n$.
+\end{proposition}
+
+\begin{proof}
+  (a) Multiplication operators on a commutative algebra commute, and $T^\alpha$ maps $A_k$ into $A_{k+|\alpha|} = 0$ if $|\alpha| > n$.
+  (b) Since $p(T)$ is multiplication by $p$, we have $p(T)[1] = [p] \in A_n$, and $[p] = \tau(p) \varepsilon$ because $A_n$ is one-dimensional and
+  $\tau([p]) = \tau(p)$. For $k \ge 1$, $p(T)$ maps $A_k$ into $A_{k+n} = 0$.
+  If $x = c[1] + x'$ with $x' \in \bigoplus_{k \ge 1} A_k$, then $p(T)x = c\,\tau(p)\varepsilon$ and $\|x\| \ge |c| \|[1]\|$, with equality for $x'=0$.
+  This gives the formula for $\|p(T)\|$. The range of $p(T)$ is contained in $A_n$, on which $p(T)$ vanishes since $n \ge 1$; hence $p(T)^2 = 0$.
+  (c) For $x = \sum_k x_k$ with $x_k \in A_k$, the levels being orthogonal, $\|T_i x\|^2 = \sum_{k<n} \|M_i x_k\|^2$ and $\|x\|^2 = \sum_k \|x_k\|^2$.
+  The final assertion follows from (b) and the definition of $C(3,n)$.
+\end{proof}
+
+If $G_k$ denotes the Gram matrix of the inner product of $A_k$ in a fixed basis, and $B_{i,k}$ the matrix of $M_i : A_k \to A_{k+1}$, then
+(c) is the family of linear matrix inequalities
+\begin{equation}
+  \label{eqn:lmi}
+  B_{i,k}^* G_{k+1} B_{i,k} \le G_k, \qquad i = 1,2,3, \quad 0 \le k < n .
+\end{equation}
+For fixed $\tau$, maximizing $\|\varepsilon\|^2/\|[1]\|^2 = G_n / G_0$ subject to \eqref{eqn:lmi} is a semidefinite program.
+This is a special case of the convex description of the Schur--Agler norm of homogeneous polynomials by graded operators in
+\cite[Lemma~3.4]{Hartz2026SchurAgler}, restricted to cyclic modules whose top level is one-dimensional.
+The classical examples of Kaijser--Varopoulos, Holbrook and Crabb--Davie have this graded structure, with Hilbert functions
+$(1,3,1)$, $(1,2,1)$ and $(1,3,3,1)$, respectively; compare \cite[Section~9]{Hartz2026SchurAgler}.
+
+We now describe the models used in Theorem \ref{thm:main_lower}.
+A functional $\tau$ on $P_n$ has Waring rank at most $r$ if $\tau(f) = \sum_{j=1}^r \lambda_j f(\xi^{(j)})$ for some
+$\lambda_j \in \CC$ and $\xi^{(j)} \in \CC^3$.
+
+\begin{proposition}
+  \label{prop:waring3}
+  Let $n \ge 2$, let $\xi^{(1)},\xi^{(2)},\xi^{(3)} \in \CC^3$ be linearly independent, let $\lambda_1,\lambda_2,\lambda_3 \in \CC \setminus \{0\}$, and let
+  $\tau(f) = \sum_{j=1}^3 \lambda_j f(\xi^{(j)})$ for $f \in P_n$.
+  Then $\dim A_k = 3$ for $1 \le k \le n-1$, and the maps $\ev_k : A_k \to \CC^3$, $[f] \mapsto (f(\xi^{(1)}), f(\xi^{(2)}), f(\xi^{(3)}))$,
+  are well defined isomorphisms. In these coordinates, and with $A_0 = \CC [1]$, $A_n = \CC \varepsilon$,
+  \begin{gather*}
+    M_i|_{A_0} = \begin{pmatrix} \xi^{(1)}_i \\ \xi^{(2)}_i \\ \xi^{(3)}_i \end{pmatrix}, \qquad
+    M_i|_{A_k} = \diag(\xi^{(1)}_i, \xi^{(2)}_i, \xi^{(3)}_i) \quad (1 \le k \le n-2), \\
+    M_i|_{A_{n-1}} = \begin{pmatrix} \lambda_1 \xi^{(1)}_i & \lambda_2 \xi^{(2)}_i & \lambda_3 \xi^{(3)}_i \end{pmatrix}.
+  \end{gather*}
+  In particular, $A_\tau$ has Hilbert function $(1,3,\ldots,3,1)$, and $p(T)[1] = \big(\sum_{j=1}^3 \lambda_j p(\xi^{(j)})\big) \varepsilon$ for $p \in P_n$.
+\end{proposition}
+
+\begin{proof}
+  Since the $\xi^{(j)}$ are linearly independent, there are linear forms $\ell_1,\ell_2,\ell_3$ with $\ell_i(\xi^{(j)}) = \delta_{ij}$.
+  Fix $1 \le k \le n-1$. The evaluation map $P_k \to \CC^3$, $f \mapsto (f(\xi^{(j)}))_j$, is surjective, since $\ell_j^k$ is mapped to the $j$-th unit vector.
+  We claim that its kernel is $\Ann_k(\tau)$. If $f(\xi^{(j)}) = 0$ for all $j$, then $\tau(fg) = 0$ for all $g$, so $f \in \Ann_k(\tau)$.
+  Conversely, if $f \in \Ann_k(\tau)$, then, as $n - k \ge 1$, $0 = \tau(f \ell_j^{n-k}) = \lambda_j f(\xi^{(j)})$, hence $f(\xi^{(j)}) = 0$.
+  Thus $\ev_k$ is a well defined isomorphism. Moreover $\tau(\ell_1^n) = \lambda_1 \neq 0$, so $\tau \neq 0$ and $A_0 = \CC[1]$.
+  The formulas for $M_i$ follow from $(z_i f)(\xi^{(j)}) = \xi^{(j)}_i f(\xi^{(j)})$, from $\ev_1([z_i]) = (\xi^{(j)}_i)_j$ and from
+  $\tau(z_i f) = \sum_j \lambda_j \xi^{(j)}_i f(\xi^{(j)})$ for $f \in P_{n-1}$. The last assertion is Proposition~\ref{prop:graded_model}(b).
+\end{proof}
+
+Thus a Waring-rank-three model is determined by the points $\xi^{(j)}$, the weights $\lambda_j$, and positive definite
+Gram matrices $G_1,\ldots,G_{n-1} \in M_3(\CC)$ and scalars $G_0, G_n > 0$ satisfying \eqref{eqn:lmi}.
+For $p \in P_n$ with $\|p\|_\infty \le 1$ it yields the ratio
+\begin{equation*}
+  \|p(T)\| = \Big| \sum_{j=1}^3 \lambda_j p(\xi^{(j)}) \Big| \Big(\frac{G_n}{G_0}\Big)^{1/2}.
+\end{equation*}
+Note that the points $\xi^{(j)}$ need not lie in $\overline{\DD}^3$, and that the blocks $M_i|_{A_k}$ in the middle levels commute because they are diagonal;
+the commutation relations at the two ends reduce to $\xi^{(j)}_i \xi^{(j)}_l = \xi^{(j)}_l \xi^{(j)}_i$.
+
+\begin{remark}
+  \label{rem:search}
+  The data of Theorem \ref{thm:main_lower} were obtained as follows; this description concerns numerical computations only.
+  For fixed $(\xi,\lambda)$ the optimal Gram matrices are computed by the semidefinite program above, and the polynomial $p$ is obtained from the dual problem;
+  the parameters $(\xi,\lambda,p)$ are then improved by local optimization.
+  The resulting Gram matrices are factored, $G_k = R_k^* R_k$, the blocks are written in the orthonormal bases so obtained, and all data are rounded to
+  Gaussian rationals. Finally, the supremum of $|p|$ on $\TT^2$ is certified as in Section \ref{sec:certificates}.
+  The formal proof uses only the properties of the rounded data checked in Section~\ref{sec:certificates}; the Gorenstein structure plays no role in the
+  correctness of the bound.
+\end{remark}
+
+\section{Exact certificates and the proof of Theorem \ref{thm:main_lower}}
+\label{sec:certificates}
+
+\subsection{Graded operators and contractivity}
+Let $D, w \ge 1$. On $\CC^{(D+1)w} = \bigoplus_{k=0}^D \CC^w$ (orthogonal sum) we consider \emph{graded operators}
+\begin{gather*}
+  T = \operatorname{gr}(B_0,\ldots,B_{D-1}), \\
+  T(x_0,\ldots,x_D) = (0, B_0 x_0, B_1 x_1, \ldots, B_{D-1} x_{D-1}),
+\end{gather*}
+with blocks $B_k \in M_w(\CC)$. Then $\operatorname{gr}(B_k)\operatorname{gr}(B'_k) = \operatorname{gr}(B'_k)\operatorname{gr}(B_k)$ if and only if
+$B_{k+1} B'_k = B'_{k+1} B_k$ for $0 \le k \le D-2$, and $\operatorname{gr}(B_k)$ is a contraction if every $B_k$ is a contraction, as in
+Proposition~\ref{prop:graded_model}(c). In the certificates, $B_k = \widetilde{B}_k / s_k$ with $\widetilde{B}_k \in M_w(\ZZ[i])$ and $s_k \in \NN$.
+
+\begin{lemma}
+  \label{lem:ldl}
+  Let $\widetilde{B} \in M_w(\ZZ[i])$ and $s, c \in \NN \setminus \{0\}$. Suppose there are $d_1,\ldots,d_w \in \NN$ and $v_1,\ldots,v_w \in \ZZ[i]^w$ with
+  \begin{equation*}
+    c\, (s^2 I - \widetilde{B}^* \widetilde{B}) = \sum_{r=1}^w d_r v_r v_r^* .
+  \end{equation*}
+  Then $\widetilde{B}/s$ is a contraction.
+\end{lemma}
+
+\begin{proof}
+  Dividing by $c s^2$ gives $I - (\widetilde{B}/s)^*(\widetilde{B}/s) = (cs^2)^{-1} \sum_r d_r v_r v_r^* \ge 0$.
+\end{proof}
+
+Such identities are obtained from an $LDL^*$ decomposition of $s^2 I - \widetilde{B}^*\widetilde{B}$ with denominators cleared;
+since $w = 3$ in our certificates, they are $3 \times 3$ identities between Gaussian integers.
+
+\subsection{Supremum bounds on the torus}
+Let $D \ge 1$ and let $q(u,v) = \sum_{0 \le a,b \le D} q_{ab} u^a v^b$. For a polynomial $h$ of bidegree at most $(D,D)$ we have, for $(u,v) \in \TT^2$,
+\begin{equation}
+  \label{eqn:reversal}
+  \overline{h(u,v)} = u^{-D} v^{-D} h^\sharp(u,v), \qquad h^\sharp(u,v) = \sum_{a,b} \overline{h_{ab}}\, u^{D-a} v^{D-b} .
+\end{equation}
+Consequently $u^D v^D |h(u,v)|^2 = h(u,v) h^\sharp(u,v)$ on $\TT^2$, and the right-hand side is a polynomial of bidegree at most $(2D,2D)$.
+
+\begin{lemma}
+  \label{lem:sos}
+  Let $A, B > 0$, let $q, h_1,\ldots,h_K$ be polynomials of bidegree at most $(D,D)$ and $w_1,\ldots,w_K \ge 0$. Suppose that the polynomial
+  \begin{equation*}
+    \rho(u,v) = A\, u^D v^D - B\, q q^\sharp - \sum_{k=1}^K w_k h_k h_k^\sharp = \sum_{0 \le a,b \le 2D} \rho_{ab} u^a v^b
+  \end{equation*}
+  satisfies $\sum_{a,b} (|\Re \rho_{ab}| + |\Im \rho_{ab}|) \le 2 \Re \rho_{DD}$. Then $B |q(u,v)|^2 \le A$ for all $(u,v) \in \TT^2$.
+\end{lemma}
+
+\begin{proof}
+  Let $(u,v) \in \TT^2$. By \eqref{eqn:reversal},
+  \begin{equation*}
+    u^{-D} v^{-D} \rho(u,v) = A - B |q(u,v)|^2 - \sum_k w_k |h_k(u,v)|^2,
+  \end{equation*}
+  which is real. Since $|\rho_{ab}| \le |\Re \rho_{ab}| + |\Im \rho_{ab}|$, the hypothesis gives
+  \begin{equation*}
+    \sum_{(a,b) \neq (D,D)} |\rho_{ab}| \le 2 \Re \rho_{DD} - |\Re \rho_{DD}| - |\Im \rho_{DD}| \le \Re \rho_{DD},
+  \end{equation*}
+  so the real part of $u^{-D}v^{-D}\rho(u,v)$ is at least $\Re \rho_{DD} - \sum_{(a,b) \neq (D,D)} |\rho_{ab}| \ge 0$.
+  Hence $B|q|^2 \le A - \sum_k w_k |h_k|^2 \le A$.
+\end{proof}
+
+In words, $A - B|q|^2$ is a weighted Hermitian sum of squares on $\TT^2$ plus a trigonometric polynomial whose constant term dominates the $\ell^1$ norm of its other coefficients.
+
+\subsection{Kronecker substitution}
+In the certificates, $A, B, w_k$ are natural numbers and $q, h_k$ have Gaussian-integer coefficients.
+Each of the finitely many polynomial identities required by Lemma~\ref{lem:sos} is verified by a single evaluation.
+We encode a polynomial $f(u,v) = \sum f_{ab} u^a v^b$ with $a,b \le 2D$ by the one-variable polynomial $\widehat f(x) = \sum f_{ab} x^{Ka + b}$, where $K = 2D+1$.
+If $f$ and $g$ have bidegree at most $(D,D)$, then all exponents $b$ occurring in $fg$ are at most $2D < K$, so there are no carries and $\widehat{fg} = \widehat f \widehat g$.
+
+\begin{lemma}
+  \label{lem:kronecker}
+  Let $X, \beta \in \NN$ with $2\beta < X$, and let $f \in \ZZ[x]$ have all coefficients bounded by $\beta$ in absolute value.
+  If $f(X) = 0$, then $f = 0$. Consequently, if $r_0,\ldots,r_L \in \ZZ$ satisfy $2(\beta + |r_j|) < X$ for all $j$ and $f(X) = \sum_j r_j X^j$, then $f = \sum_j r_j x^j$.
+\end{lemma}
+
+\begin{proof}
+  If $f(X) = 0$, then $X$ divides $f(0)$, and $|f(0)| \le \beta < X$, so $f(0) = 0$; now apply the same argument to $f(x)/x$ and induct on the degree.
+  The second assertion follows by applying the first to $f - \sum_j r_j x^j$, whose coefficients are bounded by $\beta + \max_j |r_j| < X/2$.
+\end{proof}
+
+To verify the hypothesis of Lemma~\ref{lem:sos}, the real and imaginary parts of $\widehat{\rho}(X)$ are computed as integers from the data;
+a crude bound $\beta$ for all coefficients of $\rho$ is computed from the $\ell^1$ norms of the coefficient lists of $q$ and the $h_k$;
+the balanced base-$X$ expansions $(\Re\rho_{ab})$, $(\Im\rho_{ab})$ of these two integers are supplied as part of the certificate and checked; Lemma~\ref{lem:kronecker}
+identifies them with the coefficients of $\rho$; and finally the inequality $\sum (|\Re\rho_{ab}| + |\Im\rho_{ab}|) \le 2\Re\rho_{DD}$ is checked.
+
+\subsection{Proof of Theorem \ref{thm:main_lower}}
+A certificate consists of the following data, all integers or Gaussian integers:
+the degree $D = n$ and the block width $w = 3$;
+the coefficients of $\widetilde q(u,v) = S_q\, p(u,v,1)$, where $S_q = 10^4$ is a common denominator, so that $p(z) = S_q^{-1}\sum_{a+b \le n} \widetilde q_{ab} z_1^a z_2^b z_3^{n-a-b}$
+is homogeneous of degree $n$;
+the data $(A, B, X, w_k, h_k, \rho)$ of Lemmas~\ref{lem:sos} and \ref{lem:kronecker} for $\widetilde q$;
+a rational number $M = M_{\mathrm{num}}/M_{\mathrm{den}}$ with $A M_{\mathrm{den}}^2 \le B S_q^2 M_{\mathrm{num}}^2$;
+Gaussian-integer blocks $\widetilde B_{i,k} \in M_3(\ZZ[i])$ with level denominators $s_k$, $i = 1,2,3$, $0 \le k < n$;
+the data of Lemma~\ref{lem:ldl} for every block;
+and a Gaussian integer $t$.
+The following properties are checked by exact integer arithmetic:
+\begin{enumerate}[label=(\roman*)]
+  \item the identities $\widetilde B_{i,k+1} \widetilde B_{l,k} = \widetilde B_{l,k+1} \widetilde B_{i,k}$ for all $i,l$ and $0 \le k \le n-2$
+    (so that the graded operators $T_i = \operatorname{gr}(\widetilde B_{i,k}/s_k)$ commute; the level denominators $s_{k+1}s_k$ cancel);
+  \item the identities of Lemma~\ref{lem:ldl} (so that each $T_i$ is a contraction);
+  \item the identities of Lemma~\ref{lem:sos} together with $A M_{\mathrm{den}}^2 \le B S_q^2 M_{\mathrm{num}}^2$
+    (so that $|p| \le \sqrt{A/B}/S_q \le M$ on $\TT^2$, hence $\|p\|_\infty \le M$ by Lemma~\ref{lem:dehom});
+  \item the value: $\big(S_q \prod_{k<n} s_k\big)\, p(T) e_0 = t\, e_{\mathrm{top}}$, where $e_0$ is the first basis vector of level $0$ and
+    $e_{\mathrm{top}}$ the first basis vector of level $n$; this is computed level by level from the monomials $z_1^a z_2^b z_3^{n-a-b}$ applied to $e_0$;
+  \item the ratio: $\big(r_{\mathrm{num}} S_q \prod_{k<n} s_k\, M_{\mathrm{num}}\big)^2 \le \big(r_{\mathrm{den}} M_{\mathrm{den}}\big)^2 |t|^2$, with
+    $r_{\mathrm{num}}/r_{\mathrm{den}} = 6973/5000$ for $n=16$ and $13837/10000$ for $n = 13$.
+\end{enumerate}
+By (iv) and (v),
+\begin{equation*}
+  \|p(T)\| \ge \|p(T) e_0\| = \frac{|t|}{S_q \prod_k s_k} \ge \frac{r_{\mathrm{num}}}{r_{\mathrm{den}}}\, M \ge \frac{r_{\mathrm{num}}}{r_{\mathrm{den}}}\, \|p\|_\infty,
+\end{equation*}
+where $T_1,T_2,T_3$ are commuting contractions by (i) and (ii), and $\|p\|_\infty \le M$ by (iii).
+In both certificates, levels $0$ and $n$ are padded with zeros to width $3$, so that the operators act on $\CC^{3(n+1)}$, that is, on $\CC^{51}$ for $n = 16$ and on $\CC^{42}$ for $n=13$.
+The polynomial $p$ is homogeneous of degree $n$, so the bounds hold for $C(3,n)$; and $C(3,n) \le C(3)$.
+The relevant sizes are listed in Table~\ref{tab:certs}. \qed
+
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    & $n = 13$ & $n = 16$ \\
+    \midrule
+    space & $\CC^{42}$ & $\CC^{51}$ \\
+    supremum bound $M$ & $1606527/250000$ & $4081441/1000000$ \\
+    number of squares $h_k$ & $196$ & $289$ \\
+    Kronecker base $X$ & $2^{101}$ & $2^{100}$ \\
+    certified bound & $13837/10000$ & $6973/5000$ \\
+    exact ratio $|t|/(S_q \prod_k s_k\, M)$ & $\approx 1.383785$ & $\approx 1.394618$ \\
+    \bottomrule
+  \end{tabular}
+  \medskip
+  \caption{The two certificates of Theorem \ref{thm:main_lower}.}
+  \label{tab:certs}
+\end{table}
+
+\begin{proof}[Proof of Corollary \ref{cor:tensor}]
+  Let $r = \|p(T)e_0\|/\|p\|_\infty \ge 6973/5000$ be the ratio of Theorem~\ref{thm:main_lower}, realised by $T$ on $\CC^{51}$, the unit vector $e_0$ and $p/\|p\|_\infty$.
+  Applying Lemma~\ref{lem:tensor} $m-1$ times to $m$ copies of these data gives commuting contractions $S$ in $3m$ variables on $(\CC^{51})^{\otimes m}$,
+  a polynomial of supremum norm at most $1$ and a unit vector at which the value has norm $r^m$. Hence $C(3m) \ge r^m \ge (6973/5000)^m$.
+\end{proof}
+
+Since the product of $m$ homogeneous polynomials of degree $16$ in disjoint variables is homogeneous of degree $16m$, the same argument gives
+$C(3m, 16m) \ge (6973/5000)^m$; this variant is not part of the formalization.
+
+\subsection{Other degrees}
+The same method gives formally verified lower bounds in other degrees, listed in Table~\ref{tab:lean_degrees}.
+For $n=2$ we list the bound of \cite[Proposition~6.1]{Grinshpan2013Norm}, whose proof (a deformation of Holbrook's example) is also formalized.
+For comparison, Table~\ref{tab:numerical} lists the largest ratios found numerically for Waring-rank-three models (Proposition~\ref{prop:waring3}) of degree $n$.
+These are values of the ratio for explicit floating point models and are therefore numerical lower bounds for $C(3,n)$, not theorems.
+The value for $n=2$ agrees with the bound of Grinshpan, Kaliuzhnyi-Verbovetskyi and Woerdeman to the displayed accuracy.
+The value for $n = 14$ is smaller than the value for $n=13$; this reflects the smaller computational effort spent on $n \ge 13$.
+Local optimization over functionals of Waring rank four at $n = 7$ and $n = 8$ gave $1.33191$ and $1.34459$, which exceed the rank-three values by less than $10^{-4}$;
+we do not know whether this difference is genuine.
+
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    $n$ & lower bound for $C(3,n)$ & space & Hilbert function \\
+    \midrule
+    $2$ & $\frac13\sqrt{(35+13\sqrt{13})/6} \approx 1.2313$ & $\CC^4$ & $(1,2,1)$ \\
+    $3$ & $5/4 = 1.25$ & $\CC^8$ & $(1,3,3,1)$ \\
+    $4$ & $6393/5000 = 1.2786$ & $\CC^{11}$ & $(1,3,3,3,1)$ \\
+    $5$ & $6433/5000 = 1.2866$ & $\CC^{18}$ & $(1,3,5,5,3,1)$ \\
+    $6$ & $2633/2000 = 1.3165$ & $\CC^{17}$ & $(1,3,\ldots,3,1)$ \\
+    $8$ & $13443/10000 = 1.3443$ & $\CC^{23}$ & $(1,3,\ldots,3,1)$ \\
+    $13$ & $13837/10000 = 1.3837$ & $\CC^{42}$ & $(1,3,\ldots,3,1)$, padded \\
+    $16$ & $6973/5000 = 1.3946$ & $\CC^{51}$ & $(1,3,\ldots,3,1)$, padded \\
+    \bottomrule
+  \end{tabular}
+  \medskip
+  \caption{Formally verified lower bounds. Each bound also holds for $C(3)$. The certificates for $n=4,5,6,8$ are formalised in the companion library \texttt{operator-theory-lean} and are not part of the repository accompanying this paper.}
+  \label{tab:lean_degrees}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{@{}lllllllll@{}}
+    \toprule
+    $n$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ \\
+    ratio & $1.2313$ & $1.2542$ & $1.2795$ & $1.2994$ & $1.3170$ & $1.3318$ & $1.3445$ & $1.3555$ \\
+    \midrule
+    $n$ & $10$ & $11$ & $12$ & $13$ & $14$ & $15$ & $16$ & \\
+    ratio & $1.3650$ & $1.3732$ & $1.3805$ & $1.3857$ & $1.3855$ & $1.3897$ & $1.3950$ & \\
+    \bottomrule
+  \end{tabular}
+  \medskip
+  \caption{Numerical values of the von Neumann ratio for Waring-rank-three models (floating point, not certified).}
+  \label{tab:numerical}
+\end{table}
+
+\section{Square-zero operators}
+\label{sec:square_zero}
+
+The following lemma is the Schwarz--Pick inequality $|q'(0)| \le 1 - |q(0)|^2$ in matrix form.
+
+\begin{lemma}
+  \label{lem:schwarz_pick}
+  Let $q \in \CC[w]$ with $\|q\|_\infty \le 1$ and let $a = q(0)$, $b = q'(0)$. Then
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item $|a\alpha|^2 + |b\alpha + a\gamma|^2 \le |\alpha|^2 + |\gamma|^2$ for all $\alpha,\gamma \in \CC$;
+    \item $(|b|\alpha + |a|\gamma)^2 + |a|^2 \alpha^2 \le \alpha^2 + \gamma^2$ for all $\alpha,\gamma \ge 0$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (a) Let $N = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}$. Then $N$ is a contraction on $\CC^2$ and $N^2 = 0$, so
+  $q(N) = aI + bN = \begin{pmatrix} a & 0 \\ b & a \end{pmatrix}$. By von Neumann's inequality $\|q(N)\| \le 1$; applying $q(N)$ to $(\alpha,\gamma)$ gives (a).
+  (b) Choose unimodular $\mu,\nu$ with $b\mu = |b|$ and $a\nu = |a|$, and apply (a) to $(\alpha\mu, \gamma\nu)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:square_zero}]
+  Since $A^2 = 0$, we have $q(A) = aI + bA$ with $a = q(0)$, $b = q'(0)$.
+  Let $\mathcal{K} = \ker A$, which is closed, and decompose $x \in \cH$ as $x = y + z$ with $y \in \mathcal{K}$, $z \perp \mathcal{K}$.
+  Since $A^2 = 0$, $Az \in \mathcal{K}$, and so
+  \begin{equation*}
+    q(A)x = (a y + b A z) + a z
+  \end{equation*}
+  is an orthogonal decomposition. Using $\|Az\| \le r\|z\|$ and Lemma~\ref{lem:schwarz_pick}(b) with $\alpha = r\|z\|$, $\gamma = \|y\|$,
+  \begin{align*}
+    \|q(A)x\|^2 &\le (|a|\|y\| + |b| r \|z\|)^2 + |a|^2 \|z\|^2 \\
+                &\le \|y\|^2 + r^2\|z\|^2 - |a|^2 (r^2 - 1)\|z\|^2 \le r^2 (\|y\|^2 + \|z\|^2) = r^2 \|x\|^2,
+  \end{align*}
+  where we used $r \ge 1$ twice.
+\end{proof}
+
+In particular, $\|q(A)\| \le \max(1, \|A\|)$ for every square-zero operator $A$ and every polynomial $q$ with $\|q\|_\infty \le 1$.
+
+\begin{corollary}
+  \label{cor:composition}
+  Let $T$ be a graded model as in Proposition \ref{prop:graded_model} with contractive blocks, let $p \in P_n$ with $n \ge 1$ and $\|p\|_\infty \le 1$,
+  and let $q \in \CC[w]$ with $\|q\|_\infty \le 1$. Then $\|q\circ p\|_\infty \le 1$ and
+  \begin{equation*}
+    \|(q \circ p)(T)\| \le \max(1, \|p(T)\|).
+  \end{equation*}
+\end{corollary}
+
+\begin{proof}
+  Since $p$ maps $\overline{\DD}^3$ into $\overline{\DD}$, $\|q\circ p\|_\infty \le 1$. The functional calculus gives $(q\circ p)(T) = q(p(T))$,
+  and $p(T)^2 = 0$ by Proposition~\ref{prop:graded_model}(b). Now apply Theorem~\ref{thm:square_zero} with $r = \max(1,\|p(T)\|)$.
+\end{proof}
+
+Thus, on the square-zero models of Theorem~\ref{thm:main_lower}, inhomogeneous polynomials of the form $q \circ p$, for instance Taylor truncations of
+$\varphi \circ p$ with a disc automorphism $\varphi$ that still map $\overline{\DD}^3$ into $\overline{\DD}$, cannot have a larger von Neumann ratio than $p$ itself.
+This is one reason why we restrict attention to homogeneous polynomials in the search; compare Problem~\ref{prob:inhom}.
+
+\section{An explicit uniform upper bound}
+\label{sec:upper}
+
+In this section we prove Theorem~\ref{thm:upper}. The argument is that of Hartz \cite[Sections~2 and 3]{Hartz2025vonNeumann}: one plugs in the operators
+one variable at a time, using a von Neumann inequality for polynomials with operator coefficients and And\^o's inequality for the remaining two variables.
+The difference lies in the choice of parameters. We use And\^o's inequality \cite{Ando1963pair} in the following form: if $T_1,T_2$ are commuting contractions
+on a Hilbert space, then $\|q(T_1,T_2)\| \le \|q\|_\infty$ for every $q \in \CC[w_1,w_2]$; see also \cite{SzNagy2010Harmonic}.
+In the formalization, And\^o's inequality is proved from And\^o's isometric dilation, with Halmos' unitary dilation of a partial isometry
+used to construct the coupling unitary.
+
+\subsection{A band-limited inequality with operator coefficients}
+Recall from \cite{Hartz2025vonNeumann} that an operator-valued polynomial $P(z) = \sum_{k=m}^n A_k z^k$ is called $(m,n)$-band-limited,
+and that $P(T) = \sum_{k=m}^n A_k T^k$.
+
+\begin{proposition}
+  \label{prop:factorization}
+  Let $T$ be a contraction on a Hilbert space $\cH$, let $A_m,\ldots,A_n \in B(\cH)$ commute with $T$, and let $P(z) = \sum_{k=m}^n A_k z^k$
+  satisfy $\|P(z)\| \le S$ for all $z \in \TT$. Let $u_0,\ldots,u_n, v_0,\ldots,v_n \in \CC$ satisfy
+  \begin{equation}
+    \label{eqn:conv_one}
+    \sum_{j+l = k} u_j v_l = 1 \qquad (m \le k \le n),
+  \end{equation}
+  where the sum is over $0 \le j,l \le n$. Then
+  \begin{equation*}
+    \|P(T)\| \le S \Big(\sum_{j=0}^n |u_j|^2\Big)^{1/2} \Big(\sum_{l=0}^n |v_l|^2\Big)^{1/2}.
+  \end{equation*}
+\end{proposition}
+
+\begin{proof}
+  Let $N = 2n+1$ and let $\zeta$ be a primitive $N$-th root of unity. For $0 \le i < N$ set
+  \begin{equation*}
+    G_i = \sum_{j=0}^n u_j \zeta^{-ij} T^j, \qquad H_i = \sum_{l=0}^n v_l \zeta^{-il} T^l .
+  \end{equation*}
+  Since the $A_k$ commute with $T$,
+  \begin{equation*}
+    \sum_{i=0}^{N-1} G_i P(\zeta^i) H_i = \sum_{j,l,k} u_j v_l A_k T^{j+l} \sum_{i=0}^{N-1} \zeta^{i(k - j - l)}.
+  \end{equation*}
+  As $|k - j - l| \le 2n < N$, the inner sum equals $N$ if $j + l = k$ and $0$ otherwise. By \eqref{eqn:conv_one},
+  $\sum_i G_i P(\zeta^i) H_i = N \sum_{k=m}^n A_k T^k = N P(T)$.
+  For $x, y \in \cH$ the Cauchy--Schwarz inequality gives
+  \begin{align*}
+    N |\langle P(T) x, y\rangle| &\le \sum_i |\langle P(\zeta^i) H_i x, G_i^* y \rangle| \\
+    &\le S \Big(\sum_i \|H_i x\|^2\Big)^{1/2} \Big(\sum_i \|G_i^* y\|^2\Big)^{1/2}.
+  \end{align*}
+  By discrete orthogonality,
+  \begin{align*}
+    \sum_i \|H_i x\|^2 &= \sum_{l,l'} v_l \overline{v_{l'}} \langle T^l x, T^{l'} x\rangle \sum_i \zeta^{-i(l-l')} \\
+    &= N \sum_l |v_l|^2 \|T^l x\|^2 \le N \sum_l |v_l|^2 \|x\|^2,
+  \end{align*}
+  and similarly, since $G_i^* = \sum_j \overline{u_j} \zeta^{ij} (T^*)^j$ and $\|T^*\| \le 1$,
+  $\sum_i \|G_i^* y\|^2 \le N \sum_j |u_j|^2 \|y\|^2$. Dividing by $N$ gives the claim.
+\end{proof}
+
+In Hartz's notation, Proposition \ref{prop:factorization} shows that $K(m,n) \le \|u\|_2 \|v\|_2$ whenever the truncated
+convolution of $u$ and $v$ equals $1$ on $[m,n]$; compare \cite[Proposition~2.5 and Remark~2.7]{Hartz2025vonNeumann}.
+We use the factorization $h = g^2$ from the proof of \cite[Theorem~2.8]{Hartz2025vonNeumann} in the following discrete form.
+
+\begin{lemma}
+  \label{lem:hh}
+  Let $0 \le m \le n$, $M = m+1$, and let $q \in \NN$ with $n + 1 \le qM$. Define $u_j = c_{\lfloor j/M \rfloor}/M$ and $v_j = c_{\lfloor j/M \rfloor}$.
+  Then \eqref{eqn:conv_one} holds and $\|u\|_2 \|v\|_2 \le K_q$.
+\end{lemma}
+
+\begin{proof}
+  Since $\sum_{l} c_l z^l = (1-z)^{-1/2}$, we have $\sum_{i+j=l} c_i c_j = 1$ for all $l$, and
+  \begin{align*}
+    \sum_{j \ge 0} c_{\lfloor j/M \rfloor} z^j &= (1 + z + \cdots + z^{M-1}) \sum_{l \ge 0} c_l z^{lM} \\
+    &= \frac{1 - z^M}{1-z} (1 - z^M)^{-1/2} = \frac{(1-z^M)^{1/2}}{1-z}.
+  \end{align*}
+  The square of this series is $(1-z^M)(1-z)^{-2} = \sum_k \min(k+1, M) z^k$. Hence $\sum_{j+l=k} c_{\lfloor j/M\rfloor} c_{\lfloor l/M\rfloor} = M$ for $k \ge m$;
+  for $k \le n$ the terms with $j > n$ or $l > n$ do not occur, which gives \eqref{eqn:conv_one}.
+  Moreover, with $R = \sum_{j=0}^n c_{\lfloor j/M\rfloor}^2$ we have $\|u\|_2\|v\|_2 = R/M$ and
+  $R \le \sum_{j < qM} c_{\lfloor j/M \rfloor}^2 = M \sum_{l<q} c_l^2 = M K_q$.
+\end{proof}
+
+The formalization proves the identity $\sum_{i+j=l} \binom{2i}{i}\binom{2j}{j} = 4^l$ by a recursion and derives the convolution identity from it.
+
+\begin{corollary}
+  \label{cor:band_step}
+  Let $T_1,T_2,T_3$ be commuting contractions on a Hilbert space and let $p \in P_n$
+  be such that $z_1^{k_1} z_2^{k_2} z_3^{k_3}$ occurs in $p$ only if $k_1 \ge m$. If $n + 1 \le q(m+1)$, then $\|p(T)\| \le K_q \|p\|_\infty$.
+  The same holds with the roles of the variables permuted.
+\end{corollary}
+
+\begin{proof}
+  Write $p(z) = \sum_{k=m}^n z_1^k\, p_k(z_2,z_3)$ and let $A_k = p_k(T_2,T_3)$, which commutes with $T_1$.
+  For $z \in \TT$, $\sum_k z^k A_k = p(z, T_2, T_3)$, so by And\^o's inequality $\|\sum_k z^k A_k\| \le \sup_{w \in \DD^2} |p(z,w)| \le \|p\|_\infty$.
+  Now apply Proposition~\ref{prop:factorization} with $T = T_1$ and Lemma~\ref{lem:hh}.
+\end{proof}
+
+\subsection{A de la Vall\'ee-Poussin multiplier}
+For integers $0 \le a < b$ let $\varphi_k = \big((b-k)_+ - (a-k)_+\big)/(b-a)$ for $k \ge 0$. Thus $\varphi_k = 1$ for $k \le a$, $\varphi_k = 0$ for $k \ge b$,
+and $\varphi$ is affine on $[a,b]$.
+
+\begin{lemma}
+  \label{lem:dlvp}
+  Let $X$ be a complex normed space and $f(z) = \sum_{k=0}^n z^k C_k$ with $C_k \in X$ and $\|f(z)\| \le S$ for $z \in \DD$.
+  Then $\|\sum_{k=0}^n \varphi_k z^k C_k\| \le \frac{b+a}{b-a} S$ for $z \in \DD$. In particular, if $3a \le b$, then
+  $\|\sum_k \varphi_k z^k C_k\| \le 2S$ and $\|\sum_k (1-\varphi_k) z^k C_k\| \le 3S$.
+\end{lemma}
+
+\begin{proof}
+  Let $F_b(e^{it}) = \sum_{|k| < b} (1 - |k|/b) e^{ikt} = \frac{1}{b} \big|\sum_{j=0}^{b-1} e^{ijt}\big|^2$ be the Fej\'er kernel, which is nonnegative with mean $1$,
+  and set $aF_a = 0$ if $a = 0$. The trigonometric polynomial $V = (bF_b - aF_a)/(b-a)$ has Fourier coefficients
+  $\widehat V(k) = \big((b-|k|)_+ - (a-|k|)_+\big)/(b-a) = \varphi_{|k|}$ and $\int_\TT |V| \frac{|d\zeta|}{2\pi} \le \frac{b + a}{b-a}$.
+  For $z \in \DD$,
+  \begin{equation*}
+    \sum_k \varphi_k z^k C_k = \int_0^{2\pi} f(z e^{-it}) V(e^{it}) \frac{dt}{2\pi},
+  \end{equation*}
+  whose norm is at most $\frac{b+a}{b-a} S$. If $3a \le b$, then $\frac{b+a}{b-a} \le 2$, and the second bound follows from the triangle inequality.
+\end{proof}
+
+In the formalization the integral is replaced by an average over roots of unity of sufficiently large order, which leads to the same estimate.
+For $p \in \CC[z_1,z_2,z_3]$ and a sequence $\mu$ we write $\mu \star_j p$ for the polynomial obtained by multiplying the coefficient of $z^\alpha$ by $\mu_{\alpha_j}$.
+Applying Lemma~\ref{lem:dlvp} in the variable $z_j$ with the other variables fixed gives $\|\varphi \star_j p\|_\infty \le 2 \|p\|_\infty$ and
+$\|(1-\varphi)\star_j p\|_\infty \le 3\|p\|_\infty$ if $3a \le b$.
+
+\subsection{Proof of Theorem \ref{thm:upper}}
+Let $p \in P_n$ with $n \ge 1$, let $T_1,T_2,T_3$ be commuting contractions and $S = \|p\|_\infty$. Let
+\begin{equation*}
+  b = \Big\lfloor \frac{n-1}{3} \Big\rfloor + 1, \qquad a = \Big\lfloor \frac{b}{3} \Big\rfloor,
+\end{equation*}
+so that $3a \le b$, $3b \le n+2$ and $n \le 3b$. With $\varphi$ as above, split $p = p_1 + p_2 + p_3$, where
+\begin{equation*}
+  p_1 = (1-\varphi) \star_1 p, \qquad p_2 = \varphi \star_1 \big((1-\varphi)\star_2 p\big), \qquad p_3 = \varphi \star_1 (\varphi \star_2 p).
+\end{equation*}
+By Lemma~\ref{lem:dlvp}, $\|p_1\|_\infty \le 3S$, $\|p_2\|_\infty \le 2 \cdot 3 S$ and $\|p_3\|_\infty \le 2 \cdot 2 S$.
+Since $1 - \varphi_k = 0$ for $k \le a$, all monomials $z^\alpha$ of $p_1$ satisfy $\alpha_1 \ge a+1$ and those of $p_2$ satisfy $\alpha_2 \ge a+1$.
+Since $\varphi_k = 0$ for $k \ge b$, the monomials of $p_3$ satisfy $\alpha_1, \alpha_2 \le b-1$ and hence $\alpha_3 = n - \alpha_1 - \alpha_2 \ge n - 2b + 2 \ge b$.
+Moreover $n + 1 \le 9(a+2)$, because $9(a+2) \ge 3(b-2) + 18 \ge n + 12$, and $n+1 \le 3(b+1)$.
+Corollary~\ref{cor:band_step} applied to $p_1$ (variable $z_1$, $m = a+1$, $q = 9$), to $p_2$ (variable $z_2$, $m = a+1$, $q = 9$) and to $p_3$ (variable $z_3$, $m = b$, $q = 3$) gives
+\begin{equation*}
+  \|p(T)\| \le 3 K_9 S + 6 K_9 S + 4 K_3 S = (9 K_9 + 4K_3) S.
+\end{equation*}
+Finally, $K_9 = \sum_{l=0}^8 c_l^2 = 1886504905/2^{30}$ and $K_3 = 89/64$, so $9K_9 + 4K_3 = 22951233041/2^{30} \approx 21.3750$. \qed
+
+\begin{remark}
+  Hartz's estimate $49\sqrt{6}$ uses the splitting of \cite[Lemma~3.3]{Hartz2025vonNeumann} with bounds $4$, $20$, $25$ for the three pieces and
+  the factorization of \cite[Remark~2.7(3)]{Hartz2025vonNeumann}, which gives $K(\lfloor n/6\rfloor, n) \le \sqrt 6$.
+  The improvement comes from the sharper multiplier bound $(b+a)/(b-a) \le 2$, from the factorization $h = g^2$ of Lemma~\ref{lem:hh}, and from the fact that the piece $p_3$ is
+  band-limited in $z_3$ with a ratio $(n+1)/(b+1) \le 3$.
+\end{remark}
+
+\subsection{Polynomials of bounded degree}
+The same method, with a single application of And\^o's inequality, gives an explicit form of \cite[Proposition~3.1]{Hartz2025vonNeumann} for $d = 3$.
+
+\begin{proposition}
+  \label{prop:log}
+  Let $T_1,T_2,T_3$ be commuting contractions on a Hilbert space and let $p \in \CC[z_1,z_2,z_3]$ have degree at most $B \ge 1$ in each variable.
+  Then
+  \begin{equation*}
+    \|p(T)\| \le K_{B+1} \|p\|_\infty \le \Big(\frac{4}{3} + \frac{\log B}{3}\Big) \|p\|_\infty .
+  \end{equation*}
+  In particular $C(3,\le N) \le \frac43 + \frac13 \log N$ for $N \ge 1$.
+\end{proposition}
+
+\begin{proof}
+  Write $p = \sum_{k=0}^B p_k(z_1,z_2) z_3^k$ and apply Proposition~\ref{prop:factorization} with $T = T_3$, $A_k = p_k(T_1,T_2)$, $m = 0$, $n = B$ and $u_j = v_j = c_j$;
+  condition \eqref{eqn:conv_one} is $\sum_{i+j=k} c_i c_j = 1$, and And\^o's inequality gives $\|\sum_k z^k A_k\| \le \|p\|_\infty$ for $z \in \TT$.
+  This proves the first inequality. For the second, $c_{l+1} = c_l \frac{2l+1}{2l+2}$, and induction gives $c_l^2 \le \frac{1}{3l+1}$, since
+  $(2l+1)^2(3l+4) \le (2l+2)^2 (3l+1)$ is equivalent to $19 l \le 20 l$. Hence
+  $K_{B+1} \le 1 + \sum_{l=1}^B \frac{1}{3l} \le 1 + \frac{1 + \log B}{3}$.
+\end{proof}
+
+Hartz's Theorem~2.8 gives the sharper asymptotic bound $K(0,n) \le 2 + \frac1\pi \log(n+1)$, which is not part of the formalization.
+
+\section{Open problems}
+\label{sec:open}
+
+We state two problems in the form in which they were checked against the known results and the numerical data above.
+For a ternary form $F$ (equivalently, a functional $\tau$ on $P_n$), the border rank $\underline{\mathrm R}(F)$ is the smallest $r$ such that $F$ is a limit of
+forms of Waring rank at most $r$.
+
+\begin{problem}[Waring-rank stratification of the tridisc constant]
+  \label{prob:waring}
+  For $n, r \ge 1$ let $C_{\mathrm{War}}(3;n,r)$ be the supremum of $\|p(T)\|/\|p\|_{\infty}$ over
+  homogeneous $p \in P_n \setminus \{0\}$, over ternary forms $F$ of degree $n$ with border rank $\underline{\mathrm R}(F) \le r$,
+  and over inner products on the apolar algebra $A_F = \CC[z]/\Ann(F)$ for which multiplication by each $z_i$ is a contraction.
+  Trivially $C_{\mathrm{War}}(3;n,1) = 1$ and $C_{\mathrm{War}}(3;n,r) \le C(3,n) \le 21.38$ by Theorem~\ref{thm:upper}.
+  \begin{enumerate}[label=(\alph*)]
+    \item Find an explicit bound for $\sup_n C_{\mathrm{War}}(3;n,2)$ that is substantially smaller than $21.38$.
+      Is $\sup_n C_{\mathrm{War}}(3;n,2) < \sup_n C_{\mathrm{War}}(3;n,3)$?
+    \item (Rank-three sufficiency) Is $C_{\mathrm{War}}(3;n,3) = C(3,n)$ for every $n$? If not, determine the least $n$ with
+      $C_{\mathrm{War}}(3;n,4) > C_{\mathrm{War}}(3;n,3)$.
+    \item Is $C(3,2) = C_{\mathrm{War}}(3;2,2)$, that is, is the quadratic constant attained on four-dimensional models with Hilbert function $(1,2,1)$?
+  \end{enumerate}
+\end{problem}
+
+\begin{remark}
+  Numerically, $C_{\mathrm{War}}(3;2,2) \ge 1.2313$, $C_{\mathrm{War}}(3;3,2) \ge 1.2468$ and $C_{\mathrm{War}}(3;4,2) \ge 1.2493$, obtained from explicit
+  commuting contractions on $\CC^{2n}$. Thus rank two is already nontrivial, although the span of $T_1,T_2,T_3$ is then two-dimensional:
+  the polydisc $\DD^3$ is not invariant under unitary changes of variables.
+  The data of Section~\ref{sec:certificates} show $C_{\mathrm{War}}(3;16,3) \ge 1.3946$, and Table~\ref{tab:numerical} together with the rank-four values
+  mentioned in Section~\ref{sec:certificates} is the available evidence for part (b).
+\end{remark}
+
+\begin{problem}[Homogeneous versus inhomogeneous Schur--Agler ratios on $\DD^3$]
+  \label{prob:inhom}
+  Recall that $\max_{n \le N} C(3,n) \le C(3,\le N)$, that $C(3,\le N) \le 2 + \frac1\pi \log(N+1)$ by \cite[Proposition~3.1 and Theorem~2.8]{Hartz2025vonNeumann}
+  (and $C(3,\le N) \le \frac43 + \frac13 \log N$ by Proposition~\ref{prop:log}), and that $\sup_n C(3,n) \le 21.38$.
+  \begin{enumerate}[label=(\alph*)]
+    \item (Local rigidity) Let $p$ be homogeneous of degree $N \ge 2$ with $\|p\|_\infty = 1$ and $\|p\|_{\SA} = C(3,N)$,
+      and let $\Pi$ be its peak set on $\TT^3$. Show that for every polynomial $q$ with
+      $c(q) := \max_{\Pi} \Re(\overline{p}\, q) > 0$ the ratio $\|p + \varepsilon q\|_{\SA}/\|p + \varepsilon q\|_\infty$ is strictly
+      smaller than $C(3,N)$ for small $\varepsilon > 0$, and analyse the directions with $q|_{\Pi} = 0$.
+    \item (Global) Is $C(3,\le N) = \max_{n \le N} C(3,n)$ for all $N$? An affirmative answer would give $C(3) \le 21.38$.
+      Already the case $N = 2$ is open.
+  \end{enumerate}
+\end{problem}
+
+Corollary~\ref{cor:composition} shows that compositions $q \circ p$ cannot be used to answer part (b) negatively on square-zero models such as those of Theorem~\ref{thm:main_lower}.
+
+\appendix
+
+\section{Lean identifiers}
+\label{app:lean}
+
+The following table lists, for each formalized statement, the corresponding Lean~4 declaration. All declarations are in the namespace
+\lean{OperatorTheoryNotes}, which we omit. Module names coincide with the first component of each identifier.
+The formal definition \lean{PolydiskSchurAglerAndHolbrook.vonNeumannConstant}~$d$ is the supremum of $\|p(T)x\|$ over commuting contractions on finite-dimensional spaces,
+polynomials with $\|p\|_\infty \le 1$ and vectors with $\|x\| \le 1$; \lean{TridiskHilbertBridge.vonNeumannConstantHilbert}~$d$ is the constant $C(d)$ of
+\cite{Hartz2026SchurAgler}, defined with strict contractions on arbitrary complex Hilbert spaces.
+The constant $C(3,n)$ is not defined in the formalization; the bounds for $C(3,13)$ and $C(3,16)$ follow because the witness polynomials are homogeneous,
+which is checked as part of the certificates.
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.70\textwidth}@{}}
+  \toprule
+  Statement & Lean identifier \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Thm.~\ref{thm:main_lower}, $n=16$ & \lean{TridiskDegree16Record.vonNeumannConstant_three_ge_deg16_bound} \\
+  & \lean{TridiskHilbertBridge.vonNeumannConstantHilbert_three_ge_deg16_bound} \\
+  Thm.~\ref{thm:main_lower}, $n=13$ & \lean{TridiskDegree13Record.vonNeumannConstant_three_ge_deg13_sharp_bound} \\
+  Cor.~\ref{cor:tensor} & \lean{TridiskDegree16Record.deg16_bound_pow_le_vonNeumannConstant} \\
+  Prop.~\ref{prop:hilbert} & \lean{TridiskHilbertBridge.vonNeumannConstant_le_vonNeumannConstantHilbert} \\
+  Lemma~\ref{lem:tensor} & \lean{PolydiskSchurAglerAndHolbrook.mul_mem_vonNeumannRatios} \\
+  & \lean{PolydiskSchurAglerAndHolbrook.vonNeumannConstant_mul_le} \\
+  Lemma~\ref{lem:dehom} & \lean{GaussianIntTridiskCertificate.norm_triFun_le} \\
+  Prop.~\ref{prop:graded_model}(c), graded operators & \lean{GaussianIntTridiskCertificate.isContraction_gradedOp} \\
+  & \lean{GaussianIntTridiskCertificate.gradedOp_commute} \\
+  Lemma~\ref{lem:ldl} & \lean{GaussianIntTridiskCertificate.isContraction_blockC} \\
+  Lemma~\ref{lem:sos} & \lean{GaussianIntTridiskCertificate.SosCert.sos_bound} \\
+  Lemma~\ref{lem:kronecker} & \lean{GaussianIntTridiskCertificate.eq_zero_of_eval_eq_zero} \\
+  & \lean{GaussianIntTridiskCertificate.eq_ofList_of_eval_eq} \\
+  Certificate soundness, (i)--(iv) & \lean{GaussianIntTridiskCertificate.TridiskCert.ratio_mem} \\
+  Certificate soundness, (v) & \lean{GaussianIntTridiskCertificate.TridiskCert.le_ratio} \\
+  Table~\ref{tab:lean_degrees}, $n=2$ & \lean{HolbrookDeformedQuadratic.vonNeumannConstant_three_ge_sqrt13Ratio} \\
+  Table~\ref{tab:lean_degrees}, $n=3$ & \lean{TridiskLargeDegreeProbe.vonNeumannConstant_three_ge_five_fourths} \\
+  Table~\ref{tab:lean_degrees}, $n=4,5,6,8$ & formalised in the companion library \texttt{operator-theory-lean}; these four certificates are not part of this repository, since their kernel checks need considerably more memory \\
+  Lemma~\ref{lem:schwarz_pick} & \lean{SquareZeroSchwarzPick.schwarzPick_quadratic} \\
+  & \lean{SquareZeroSchwarzPick.schwarzPick_real} \\
+  Thm.~\ref{thm:square_zero} & \lean{SquareZeroSchwarzPick.norm_aeval_le_of_sq_eq_zero} \\
+  & \lean{SquareZeroSchwarzPick.norm_aeval_le_max_of_sq_eq_zero} \\
+  Prop.~\ref{prop:factorization} & \lean{TridiskHomogeneousVonNeumann.norm_opEval_le_of_factorization} \\
+  Lemma~\ref{lem:hh} & \lean{TridiskHomogeneousVonNeumann.norm_opEval_le_hh} \\
+  & \lean{TridiskHomogeneousVonNeumann.sum_antidiagonal_centralBinom} \\
+  Cor.~\ref{cor:band_step} & \lean{TridiskHomogeneousVonNeumann.norm_triOp_band_fst} \\
+  Lemma~\ref{lem:dlvp} & \lean{TridiskHomogeneousVonNeumann.norm_dlvp_multiplier_le} \\
+  Thm.~\ref{thm:upper} (with And\^o as hypothesis) & \lean{TridiskHomogeneousVonNeumann.norm_triOp_le_of_ando} \\
+  Thm.~\ref{thm:upper} & \lean{AndoDilationTheorem.norm_triOp_le} \\
+  & \lean{AndoDilationTheorem.norm_triOp_le_numeric} \\
+  & \lean{TridiskHomogeneousVonNeumann.tridiskConstant_eq} \\
+  & \lean{TridiskHomogeneousVonNeumann.tridiskConstant_lt} \\
+  And\^o's inequality & \lean{AndoDilationTheorem.andoPair} \\
+  Prop.~\ref{prop:log} & \lean{TridiskHilbertBridge.norm_polyOp_le_log_of_contractions} \\
+\end{longtable}
+}
+
+\bibliographystyle{amsplain}
+\bibliography{tridisc_refs}
+
+\end{document}
