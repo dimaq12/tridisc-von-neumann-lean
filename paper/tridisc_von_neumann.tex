@@ -62,7 +62,7 @@
   $\mathbb{C}[z_1,z_2,z_3]/\operatorname{Ann}(\tau)$ associated with linear functionals $\tau$ of Waring rank three,
   and both contractivity and the supremum bound on $\mathbb{D}^3$ are certified in exact Gaussian-integer arithmetic.
   In the opposite direction, an explicit choice of parameters in Hartz's proof of $\sup_n C(3,n) < \infty$
-  yields the uniform upper bound $\sup_n C(3,n) \le 21.38$. We also establish a Schwarz--Pick-type inequality
+  yields the uniform upper bound $\sup_n C(3,n) \le 12.11$. We also establish a Schwarz--Pick-type inequality
   for square-zero operators, showing that post-composing a homogeneous polynomial with a polynomial self-map
   of the unit disc cannot increase the von Neumann ratio on these graded models.
   The proofs of the main results are formalized in Lean~4 using Mathlib.
@@ -160,16 +160,19 @@ To state it, let $c_l = 4^{-l}\binom{2l}{l}$ denote the $l$-th Taylor coefficien
   \label{thm:upper}
   For every $n \ge 1$,
   \begin{equation*}
-    C(3,n) \le 9 K_9 + 4 K_3 = \frac{22951233041}{2^{30}} < 21.38 .
+    C(3,n) \le \frac{156}{35} K_{48} + \frac{44}{35} K_4 \approx 12.1084 < 12.11 .
   \end{equation*}
 \end{theorem}
 
 The proof follows Hartz's variable-by-variable strategy \cite{Hartz2025vonNeumann}, but refines both the de la Vall\'ee-Poussin frequency splitting
 and the $H^2$-factorization used in the band-limited operator-coefficient estimate; see Section~\ref{sec:upper}.
+The constant in Theorem~\ref{thm:upper} is simply the uniform bound we obtain from this method with one explicit choice of parameters; a symmetric choice of the cut-offs gives the larger value $9K_9 + 4K_3 = 22951233041/2^{30} < 21.38$ (Remark~\ref{rem:symmetric}).
+We make no claim of optimality, and we do not know the true value of $\sup_n C(3,n)$.
 It should be emphasized that for any fixed degree $n$ of moderate size, a smaller upper bound is already available from Hartz's logarithmic estimate for general polynomials:
 combining Proposition~3.1 and Theorem~2.8 of \cite{Hartz2025vonNeumann} yields $\|p\|_{\SA} \le (2 + \frac{1}{\pi}\log(n+1)) \|p\|_\infty$ for all polynomials
-$p \in \CC[z_1,z_2,z_3]$ of degree at most $n$, which is smaller than $21.38$ whenever $n \le 2.7 \cdot 10^{26}$.
+$p \in \CC[z_1,z_2,z_3]$ of degree at most $n$, which is smaller than the constant of Theorem~\ref{thm:upper} whenever $n \le 6.1 \cdot 10^{13}$.
 The point of Theorem~\ref{thm:upper} is rather to provide a reasonably small bound that holds uniformly for all degrees $n \ge 1$.
+In Section~\ref{sec:upper} we also record two complements to Hartz's logarithmic estimate: if one of the three contractions is nilpotent of order $k$, then $\|p(T)\| \le (\frac83 + \frac23\log(3k-1))\|p\|_\infty$ for polynomials $p$ of arbitrary degree (Proposition~\ref{prop:nilpotent}), and no factorization in the Fourier-averaging argument behind that estimate can avoid a logarithmic loss (Proposition~\ref{prop:factorization_lower}).
 
 Once a homogeneous polynomial $p$ produces a large ratio $\|p(T)\|/\|p\|_\infty$ on a graded model, it is natural to ask whether post-composing $p$
 with a M\"obius transformation or another holomorphic self-map of $\DD$ can produce an inhomogeneous polynomial with a strictly larger von Neumann ratio on the same tuple $T$.
@@ -187,10 +190,11 @@ cannot achieve a larger von Neumann ratio on a contractive graded model than $p$
 
 \subsection*{Formalization}
 Theorems~\ref{thm:main_lower}, \ref{thm:upper}, and \ref{thm:square_zero}, Corollary~\ref{cor:tensor}, and
-Propositions~\ref{prop:hilbert} and \ref{prop:log} have been formalized in Lean~4 \cite{deMouraUllrich2021Lean4} on top of
+Propositions~\ref{prop:hilbert}, \ref{prop:log}, \ref{prop:nilpotent} and \ref{prop:factorization_lower} have been formalized in Lean~4 \cite{deMouraUllrich2021Lean4} on top of
 Mathlib \cite{Mathlib2020}; the formalization includes a complete proof of And\^o's inequality for pairs of commuting contractions on Hilbert spaces of arbitrary dimension.
 Appendix~\ref{app:lean} records the corresponding Lean declarations.
-The upper-bound declarations (And\^o's inequality, Theorems~\ref{thm:upper} and~\ref{thm:square_zero}, and Proposition~\ref{prop:log}) are stated for polynomials given by finite coefficient tables, under a hypothesis bounding $|p|$ on the closed polydisc $\overline{\DD}^d$ (respectively, $|q|$ on the closed disc $\overline{\DD}$); for polynomials this supremum coincides with the supremum over the open polydisc used in the text, by continuity.
+The upper-bound declarations (And\^o's inequality, Theorems~\ref{thm:upper} and~\ref{thm:square_zero}, and Propositions~\ref{prop:log} and~\ref{prop:nilpotent}) are stated for polynomials given by finite coefficient tables, under a hypothesis bounding $|p|$ on the closed polydisc $\overline{\DD}^d$ (respectively, $|q|$ on the closed disc $\overline{\DD}$); for polynomials this supremum coincides with the supremum over the open polydisc used in the text, by continuity.
+This coincidence is itself part of the formalization, both for elements of the polynomial ring in $d$ variables and for the coefficient tables used in the upper bounds, and Theorem~\ref{thm:upper} is also stated in Lean with the hypothesis $\sup_{\DD^3}|p| \le S$ on the open tridisc.
 The Hilbert-space form of the constant $C(d)$ is formalized with Hilbert spaces in Lean's lowest universe; this loses no generality, because for commuting strict contractions $T$, a polynomial $p$ and a vector $x$, the closed linear span of the vectors $W x$, with $W$ ranging over the countably many finite words in $T_1,T_1^*,\ldots,T_d,T_d^*$, is a separable reducing subspace on which $\|p(T)x\|$ is computed, and every separable Hilbert space is isometrically isomorphic to $\CC^N$ or $\ell^2$ (this standard reduction is not itself part of the formalization).
 All numerical values reported in the paper that are not covered by the formalization are explicitly labeled as uncertified floating-point computations.
 The Lean source files are available at \url{https://github.com/dimaq12/tridisc-von-neumann-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173364}), building on the companion operator-theory library at \url{https://github.com/dimaq12/operator-theory-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173375}).
@@ -691,7 +695,7 @@ This is one reason why our numerical searches are restricted to homogeneous poly
 In this section we prove Theorem~\ref{thm:upper}. Our argument follows the transparent method of Hartz \cite[Sections~2 and 3]{Hartz2025vonNeumann}:
 one decomposes a homogeneous three-variable polynomial into three frequency-localized pieces, and on each piece one substitutes two of the operators via And\^o's inequality
 and handles the remaining variable by a band-limited von Neumann inequality with commuting operator coefficients.
-The numerical reduction from $49\sqrt{6} \approx 120.02$ to $21.38$ comes from optimizing the aspect ratio of the de la Vall\'ee-Poussin cut-offs and using an explicit binomial factorization on each frequency band.
+The numerical reduction from $49\sqrt{6} \approx 120.02$ to $12.11$ comes from using two independent de la Vall\'ee-Poussin cut-offs with steep transition ratios, choosing the widths of the three frequency bands accordingly, and using an explicit binomial factorization on each band.
 
 Throughout this section we apply And\^o's inequality \cite{Ando1963pair} in its standard polynomial form: if $T_1,T_2$ are commuting contractions
 on a complex Hilbert space, then $\|q(T_1,T_2)\| \le \sup_{w \in \DD^2} |q(w)|$ for every polynomial $q \in \CC[w_1,w_2]$; see also \cite[Chapter~I]{SzNagy2010Harmonic}.
@@ -801,7 +805,7 @@ so that $\varphi_k = 1$ for $0 \le k \le a$, $\varphi_k = 0$ for $k \ge b$, and 
   \begin{equation*}
     \Big\|\sum_{k=0}^n \varphi_k z^k C_k\Big\| \le \frac{b+a}{b-a} S \qquad (z \in \DD).
   \end{equation*}
-  In particular, if $3a \le b$, then $\|\sum_{k=0}^n \varphi_k z^k C_k\| \le 2S$ and $\|\sum_{k=0}^n (1-\varphi_k) z^k C_k\| \le 3S$ for all $z \in \DD$.
+  In particular, if $s \ge 2$ is an integer with $sa < b$, then $\|\sum_{k=0}^n \varphi_k z^k C_k\| \le \frac{s+1}{s-1} S$ and $\|\sum_{k=0}^n (1-\varphi_k) z^k C_k\| \le \frac{2s}{s-1} S$ for all $z \in \DD$; for $3a \le b$ the bounds are $2S$ and $3S$.
 \end{lemma}
 
 \begin{proof}
@@ -818,49 +822,54 @@ so that $\varphi_k = 1$ for $0 \le k \le a$, $\varphi_k = 0$ for $k \ge b$, and 
   \begin{equation*}
     \sum_{k=0}^n \varphi_k z^k C_k = \int_0^{2\pi} f(z e^{-it}) V(e^{it}) \frac{dt}{2\pi},
   \end{equation*}
-  from which the norm bound $\frac{b+a}{b-a} S$ follows immediately. When $3a \le b$, we have $\frac{b+a}{b-a} \le 2$, and the complementary bound for $1 - \varphi_k$ follows from $f(z) - \sum_{k=0}^n \varphi_k z^k C_k$ by the triangle inequality.
+  from which the norm bound $\frac{b+a}{b-a} S$ follows immediately. When $sa \le b$, we have $(b+a)(s-1) \le (s+1)(b-a)$, that is, $\frac{b+a}{b-a} \le \frac{s+1}{s-1}$ (which equals $2$ for $s = 3$), and the complementary bound for $1 - \varphi_k$ follows from $f(z) - \sum_{k=0}^n \varphi_k z^k C_k$ by the triangle inequality.
 \end{proof}
 
 In the formalization, just as in Proposition~\ref{prop:factorization}, the convolution integral in the proof of Lemma~\ref{lem:dlvp} is replaced by a finite average over roots of unity of order greater than $n + b$, giving the exact same norm estimate.
 Given $p \in \CC[z_1,z_2,z_3]$ and a scalar sequence $\mu = (\mu_k)_{k \ge 0}$, we write $\mu \star_j p$ for the polynomial obtained by multiplying the coefficient of each monomial $z^\alpha$ by $\mu_{\alpha_j}$.
-Fixing the other two variables in $\DD^2$ and applying Lemma~\ref{lem:dlvp} in $z_j$ yields $\|\varphi \star_j p\|_\infty \le 2 \|p\|_\infty$ and $\|(1-\varphi)\star_j p\|_\infty \le 3\|p\|_\infty$ whenever $3a \le b$.
+Fixing the other two variables in $\DD^2$ and applying Lemma~\ref{lem:dlvp} in $z_j$ yields $\|\varphi \star_j p\|_\infty \le \frac{s+1}{s-1} \|p\|_\infty$ and $\|(1-\varphi)\star_j p\|_\infty \le \frac{2s}{s-1}\|p\|_\infty$ whenever $sa < b$.
 
 \subsection{Proof of Theorem \ref{thm:upper}}
-Let $p \in P_n$ with $n \ge 1$, let $T_1,T_2,T_3$ be commuting contractions on a Hilbert space, and write $S = \|p\|_\infty$. Choose the cut-off parameters
+Let $p \in P_n$ with $n \ge 1$, let $T_1,T_2,T_3$ be commuting contractions on a Hilbert space, and write $S = \|p\|_\infty$. Put $r = \lfloor n/48 \rfloor$ and choose two pairs of cut-off parameters
 \begin{equation*}
-  b = \Big\lfloor \frac{n-1}{3} \Big\rfloor + 1, \qquad a = \Big\lfloor \frac{b}{3} \Big\rfloor,
+  a_1 = a_2 = r, \qquad b_1 = 21 r + 1, \qquad b_2 = 15 r + 1 .
 \end{equation*}
-which satisfy $0 \le a < b$, $3a \le b$, $3b \le n+2$, and $n \le 3b$. Using the sequence $\varphi$ associated with $(a,b)$, we decompose $p = p_1 + p_2 + p_3$ into three homogeneous polynomials of degree $n$:
+Let $\varphi$ and $\chi$ be the sequences of Lemma~\ref{lem:dlvp} associated with $(a_1,b_1)$ and $(a_2,b_2)$, respectively. Since $21 a_1 < b_1$ and $15 a_2 < b_2$, Lemma~\ref{lem:dlvp} applies with $s = 21$ and $s = 15$, so that the multiplier norms are at most $L_1 = \frac{22}{20} = \frac{11}{10}$ for $\varphi$ and $L_2 = \frac{16}{14} = \frac{8}{7}$ for $\chi$.
+(For $n < 48$ we have $r = 0$, $a_i = 0$ and $b_i = 1$, so $\varphi$ and $\chi$ are the indicator of $\{0\}$; no separate treatment of small degrees is needed.)
+We decompose $p = p_1 + p_2 + p_3$ into three homogeneous polynomials of degree $n$:
 \begin{equation*}
-  p_1 = (1-\varphi) \star_1 p, \qquad p_2 = \varphi \star_1 \big((1-\varphi)\star_2 p\big), \qquad p_3 = \varphi \star_1 (\varphi \star_2 p).
+  p_1 = (1-\varphi) \star_1 p, \qquad p_2 = \varphi \star_1 \big((1-\chi)\star_2 p\big), \qquad p_3 = \varphi \star_1 (\chi \star_2 p).
 \end{equation*}
-Because $3a \le b$, repeated application of Lemma~\ref{lem:dlvp} gives the supremum bounds
-\begin{equation*}
-  \|p_1\|_\infty \le 3S, \qquad \|p_2\|_\infty \le 2 \cdot 3 S = 6S, \qquad \|p_3\|_\infty \le 2 \cdot 2 S = 4S.
-\end{equation*}
-We now examine the frequency support of each piece. Since $1 - \varphi_k = 0$ for all $k \le a$, every monomial $z^\alpha$ appearing in $p_1$ satisfies $\alpha_1 \ge a+1$, and every monomial appearing in $p_2$ satisfies $\alpha_2 \ge a+1$.
-On the other hand, since $\varphi_k = 0$ for all $k \ge b$, every monomial $z^\alpha$ appearing in $p_3$ satisfies both $\alpha_1 \le b-1$ and $\alpha_2 \le b-1$; by homogeneity of degree $n$, its third exponent therefore satisfies
-$\alpha_3 = n - \alpha_1 - \alpha_2 \ge n - 2b + 2 \ge b$, where the last inequality uses $3b \le n+2$.
+Repeated application of Lemma~\ref{lem:dlvp} gives the supremum bounds
+\begin{gather*}
+  \|p_1\|_\infty \le (1 + L_1) S = \tfrac{21}{10} S, \qquad \|p_2\|_\infty \le L_1 (1 + L_2) S = \tfrac{33}{14} S, \\
+  \|p_3\|_\infty \le L_1 L_2 S = \tfrac{44}{35} S.
+\end{gather*}
+We now examine the frequency support of each piece. Since $1 - \varphi_k = 0$ and $1 - \chi_k = 0$ for all $k \le r$, every monomial $z^\alpha$ appearing in $p_1$ satisfies $\alpha_1 \ge r+1$, and every monomial appearing in $p_2$ satisfies $\alpha_2 \ge r+1$.
+On the other hand, since $\varphi_k = 0$ for $k \ge b_1$ and $\chi_k = 0$ for $k \ge b_2$, every monomial $z^\alpha$ appearing in $p_3$ satisfies $\alpha_1 \le 21 r$ and $\alpha_2 \le 15 r$; by homogeneity of degree $n$, its third exponent therefore satisfies
+$\alpha_3 = n - \alpha_1 - \alpha_2 \ge n - 36 r$.
 
-To check the bandwidth ratios required by Corollary~\ref{cor:band_step}, observe that $a \ge (b-2)/3$ implies
-$9(a+2) \ge 3(b-2) + 18 = 3b + 12 \ge n + 12 > n + 1$, while $n \le 3b$ implies $n + 1 \le 3(b+1)$.
-We may therefore apply Corollary~\ref{cor:band_step} to $p_1$ in the variable $z_1$ with $m = a+1$ and $q = 9$, to $p_2$ in the variable $z_2$ with $m = a+1$ and $q = 9$, and to $p_3$ in the variable $z_3$ with $m = b$ and $q = 3$.
+To check the bandwidth ratios required by Corollary~\ref{cor:band_step}, observe that $48 r \le n$ and $n + 1 \le 48(r+1)$. Hence $n + 1 \le 48\big((r+1)+1\big)$, and $4\big((n - 36r) + 1\big) = n + 1 + 3(n - 48 r) + 3 \ge n+1$.
+We may therefore apply Corollary~\ref{cor:band_step} to $p_1$ in the variable $z_1$ with $m = r+1$ and $q = 48$, to $p_2$ in the variable $z_2$ with $m = r+1$ and $q = 48$, and to $p_3$ in the variable $z_3$ with $m = n - 36 r$ and $q = 4$.
 Summing the resulting bounds gives
 \begin{align*}
   \|p(T)\| &\le \|p_1(T)\| + \|p_2(T)\| + \|p_3(T)\| \\
-           &\le K_9 \|p_1\|_\infty + K_9 \|p_2\|_\infty + K_3 \|p_3\|_\infty \\
-           &\le (3 K_9 + 6 K_9 + 4 K_3) S = (9 K_9 + 4K_3) S.
+           &\le K_{48} \|p_1\|_\infty + K_{48} \|p_2\|_\infty + K_4 \|p_3\|_\infty \\
+           &\le \Big(\frac{21}{10} K_{48} + \frac{33}{14} K_{48} + \frac{44}{35} K_4\Big) S = \Big(\frac{156}{35} K_{48} + \frac{44}{35} K_4\Big) S.
 \end{align*}
-Finally, a direct rational calculation of the partial sums $K_q = \sum_{l=0}^{q-1} 16^{-l} \binom{2l}{l}^2$ yields
-$K_9 = 1886504905/2^{30}$ and $K_3 = 89/64$, so that
+Finally, the partial sums $K_q = \sum_{l=0}^{q-1} c_l^2$ are computed exactly from the recursion $c_{l+1} = c_l \frac{2l+1}{2l+2}$: one finds $K_4 = 381/256$ and $K_{48} = N_{48}/2^{178} \approx 2.29686$ for an explicit integer $N_{48}$, so that
 \begin{equation*}
-  9K_9 + 4K_3 = \frac{22951233041}{2^{30}} \approx 21.3750 < 21.38. \tag*{\qed}
+  \frac{156}{35} K_{48} + \frac{44}{35} K_4 \approx 12.10843 < 12.11. \tag*{\qed}
 \end{equation*}
 
 \begin{remark}
-  It is instructive to compare this constant with Hartz's initial explicit estimate $C(3,n) \le 49\sqrt{6} \approx 120.02$ in \cite[Remark~3.6]{Hartz2025vonNeumann}.
-  There, the general-$d$ splitting lemma \cite[Lemma~3.3]{Hartz2025vonNeumann} bounds the three pieces by $4S$, $20S$, and $25S$ (summing to $49S$) and applies the simpler constant-block factorization of \cite[Remark~2.7(3)]{Hartz2025vonNeumann}, which gives $K(\lfloor n/6\rfloor, n) \le \sqrt 6$.
-  The reduction to $21.38$ comes from three places: choosing a $3:1$ transition ratio in Lemma~\ref{lem:dlvp} lowers the multiplier weights to $3$, $6$, and $4$; replacing the flat factorization by the $(1-z)^{-1/2}$ block factorization of Lemma~\ref{lem:hh} lowers the band factor from $\sqrt{6} \approx 2.449$ to $K_9 \approx 1.757$; and exploiting homogeneity directly on $p_3$ yields the narrower $3:1$ band $[b,n]$ in $z_3$, where $K_3 = 89/64 \approx 1.391$ suffices.
+  \label{rem:symmetric}
+  The same argument with a single cut-off, $b = \lfloor (n-1)/3 \rfloor + 1$ and $a = \lfloor b/3 \rfloor$ in both variables (so that $3a \le b$ and the multiplier weights are $3$, $6$ and $4$), with $q = 9$ for $p_1, p_2$ and the band $[b,n]$ with $q = 3$ for $p_3$, gives the simpler estimate
+  $C(3,n) \le 9K_9 + 4K_3 = 22951233041/2^{30} \approx 21.3750$, where $K_9 = 1886504905/2^{30}$ and $K_3 = 89/64$.
+  It is instructive to compare these constants with Hartz's initial explicit estimate $C(3,n) \le 49\sqrt{6} \approx 120.02$ in \cite[Remark~3.6]{Hartz2025vonNeumann}.
+  There, the general-$d$ splitting lemma \cite[Lemma~3.3]{Hartz2025vonNeumann} bounds the three pieces by $4S$, $20S$, and $25S$ (summing to $49S$) and applies the simpler constant-block factorization of \cite[Remark~2.7(3)]{Hartz2025vonNeumann}, which gives $K(\lfloor n/6\rfloor, n) \le \sqrt 6$; as Hartz points out, no attempt was made there to optimize the numerical value.
+  The reduction comes from three places: steep transition ratios in Lemma~\ref{lem:dlvp} bring the multiplier weights close to $2$, $2$ and $1$; the $(1-z)^{-1/2}$ block factorization of Lemma~\ref{lem:hh} gives band factors $K_q$ that grow only like $\frac1\pi \log q$; and exploiting homogeneity directly on $p_3$ yields a band in $z_3$ of bounded ratio.
+  A floating-point search over the parameters $(s_1, s_2, q_1, q_2, q_3)$ of this particular scheme (with the constraint $\frac{s_1}{q_1} + \frac{s_2}{q_2} + \frac{1}{q_3} \le 1$, $q_1, q_2 \le 140$) did not produce values below $12.02$, so substantially smaller uniform bounds would require a different argument; this search is not part of the formalization.
 \end{remark}
 
 \subsection{Polynomials of bounded degree}
@@ -891,6 +900,43 @@ For completeness, we also record an explicit version of Hartz's logarithmic esti
 The formalization of Proposition~\ref{prop:log} states the final bound $\|p(T)\| \le (\frac43 + \frac13\log B)\|p\|_\infty$ directly, for coefficient tables of degree at most $B$ in each variable (Appendix~\ref{app:lean}).
 Using Stirling's approximation for $c_l$, Hartz's Theorem~2.8 \cite{Hartz2025vonNeumann} gives the asymptotically sharper estimate $K(0,n) \le 2 + \frac{1}{\pi} \log(n+1)$ (with leading coefficient $1/\pi \approx 0.3183$ in place of $1/3$); that Stirling bound is not part of our formalization.
 
+\subsection{A nilpotent coordinate, and the limits of the factorization method}
+The proof of Proposition~\ref{prop:log} uses only the degree of $p$ in $z_3$. Combined with Lemma~\ref{lem:dlvp}, this gives a bound independent of the degree of $p$ as soon as $T_3$ is nilpotent. The following statement is a direct corollary of Hartz's estimate \cite[Proposition~3.1]{Hartz2025vonNeumann}, recorded here in explicit form.
+
+\begin{proposition}
+  \label{prop:nilpotent}
+  Let $T_1,T_2,T_3$ be commuting contractions on a Hilbert space with $T_3^k = 0$ for some $k \ge 1$. Then for every polynomial $p \in \CC[z_1,z_2,z_3]$, of arbitrary degree,
+  \begin{equation*}
+    \|p(T)\| \le 2 K_{3k} \|p\|_\infty \le \Big(\frac83 + \frac23 \log(3k-1)\Big) \|p\|_\infty .
+  \end{equation*}
+\end{proposition}
+
+\begin{proof}
+  Let $\varphi$ be the sequence of Lemma~\ref{lem:dlvp} with $a = k-1$ and $b = 3k$, so that $3a \le b$. Since $\varphi_j = 1$ for $j \le k-1$ and $T_3^j = 0$ for $j \ge k$, the polynomial $\varphi \star_3 p$ satisfies $(\varphi \star_3 p)(T) = p(T)$; moreover $\|\varphi \star_3 p\|_\infty \le 2\|p\|_\infty$ by Lemma~\ref{lem:dlvp}, and $\varphi \star_3 p$ has degree at most $3k-1$ in $z_3$. The argument of Proposition~\ref{prop:log} with $B = 3k-1$ (in the variable $z_3$ only) gives $\|p(T)\| \le K_{3k}\, \|\varphi \star_3 p\|_\infty \le 2K_{3k}\|p\|_\infty$, and $K_{3k} \le \frac43 + \frac13\log(3k-1)$ was shown in the proof of Proposition~\ref{prop:log}.
+\end{proof}
+
+On $\CC^m$ every nilpotent operator satisfies $T^m = 0$, so for commuting contractions on $\CC^m$ one of which is nilpotent, Proposition~\ref{prop:nilpotent} gives the bound $\frac83 + \frac23\log(3m-1)$, uniformly in the degree of $p$. For comparison, work of Daher based on arguments of Bourgain shows that von Neumann's inequality holds up to a factor of order $(\log(N+1))^d$ for arbitrary $d$-tuples of commuting contractions on $\CC^N$; see \cite[Chapter~4]{Pisier2001Similarity} and the discussion in \cite{Hartz2025vonNeumann}.
+
+The logarithm in Propositions~\ref{prop:log} and~\ref{prop:nilpotent} comes from the factorization $u = v = (c_l)$ in Proposition~\ref{prop:factorization}, for which $\|u\|_2\|v\|_2 = K_{n+1}$. No other factorization can remove it.
+
+\begin{proposition}
+  \label{prop:factorization_lower}
+  Let $n \ge 0$, and let $u_0,\ldots,u_n,v_0,\ldots,v_n \in \CC$ satisfy \eqref{eqn:conv_one} with $m = 0$. Then
+  \begin{equation*}
+    \Big(\sum_{j=0}^n |u_j|^2\Big)^{1/2} \Big(\sum_{l=0}^n |v_l|^2\Big)^{1/2} \ge \frac14 \sum_{k=1}^{n+1} \frac1k \ge \frac14 \log(n+2).
+  \end{equation*}
+\end{proposition}
+
+\begin{proof}
+  Pairing $u \otimes v$ with the truncated Hilbert matrix $H = \big(\mathbf 1_{j+l \le n}/(j+l+1)\big)_{j,l=0}^n$ and grouping by $k = j+l$ gives, by \eqref{eqn:conv_one},
+  \begin{equation*}
+    \sum_{j+l \le n} \frac{u_j v_l}{j+l+1} = \sum_{k=0}^n \frac{1}{k+1} \sum_{j+l=k} u_j v_l = \sum_{k=1}^{n+1} \frac1k .
+  \end{equation*}
+  By Schur's test with the weights $(j+1)^{-1/2}$, using $\sum_{l \ge 0} \frac{(j+1)^{1/2}}{(l+1)^{1/2}(j+l+1)} \le 4$ for every $j \ge 0$, the bilinear form of $H$ is bounded by $4\|u\|_2\|v\|_2$ on vectors with nonnegative entries; applying this to $(|u_j|)$ and $(|v_l|)$ proves the first inequality, and the second is $\log(n+2) \le \sum_{k=1}^{n+1} 1/k$.
+\end{proof}
+
+Since $u$ and $v$ are supported in $[0,n]$, the polynomial $h = uv$ satisfies $\widehat h(k) = 1$ for $0 \le k \le n$ and $\|h\|_{H^1} \le \|u\|_2\|v\|_2$, so Proposition~\ref{prop:factorization_lower} is also a consequence, with the better constant $\frac1\pi$ in place of $\frac14$, of the lower bound $K(0,n) \ge \frac1\pi\log(n+2)$ in \cite[Theorem~2.8]{Hartz2025vonNeumann}, which Hartz derives from Hilbert's inequality. Our version uses only Schur's test and is formalized. By the duality between $H^1$ and $H^\infty$, the smallest possible value of $\|u\|_2\|v\|_2$ in Proposition~\ref{prop:factorization_lower} is the Landau constant $\sum_{l=0}^{n} c_l^2 = K_{n+1}$, attained by $u = v = (c_l)$; this identification is classical and is not formalized here. Thus the factorization behind Propositions~\ref{prop:log} and~\ref{prop:nilpotent} is optimal, and the logarithmic growth in the degree is intrinsic to this one-variable mechanism. None of this decides whether $C(3) < \infty$.
+
 \section{Open problems}
 \label{sec:open}
 
@@ -907,9 +953,9 @@ Recall that for a nonzero ternary form $F$ of degree $n$ (or equivalently, a non
   For integers $n, r \ge 1$, let $C_{\mathrm{War}}(3;n,r)$ denote the supremum of $\|p(T)\|/\|p\|_{\infty}$ taken over all nonzero
   homogeneous polynomials $p \in P_n$, all nonzero ternary forms $F \in P_n$ with border rank $\underline{\mathrm R}(F) \le r$,
   and all inner products on the apolar algebra $A_F = \CC[z_1,z_2,z_3]/\Ann(F)$ for which multiplication by each coordinate $z_i$ is a contraction.
-  Trivially $C_{\mathrm{War}}(3;n,1) = 1$, and $C_{\mathrm{War}}(3;n,r) \le C(3,n) \le 21.38$ by Theorem~\ref{thm:upper}.
+  Trivially $C_{\mathrm{War}}(3;n,1) = 1$, and $C_{\mathrm{War}}(3;n,r) \le C(3,n) \le 12.11$ by Theorem~\ref{thm:upper}.
   \begin{enumerate}[label=(\alph*)]
-    \item Establish an explicit upper bound for $\sup_n C_{\mathrm{War}}(3;n,2)$ that is substantially smaller than $21.38$.
+    \item Establish an explicit upper bound for $\sup_n C_{\mathrm{War}}(3;n,2)$ that is substantially smaller than $12.11$.
       Is $\sup_n C_{\mathrm{War}}(3;n,2) < \sup_n C_{\mathrm{War}}(3;n,3)$?
     \item (Rank-three sufficiency) Does $C_{\mathrm{War}}(3;n,3) = C(3,n)$ hold for every $n \ge 1$? If not, determine the smallest degree $n$ for which
       $C_{\mathrm{War}}(3;n,4) > C_{\mathrm{War}}(3;n,3)$.
@@ -926,7 +972,7 @@ Recall that for a nonzero ternary form $F$ of degree $n$ (or equivalently, a non
 \begin{problem}[Homogeneous versus inhomogeneous Schur--Agler ratios on $\DD^3$]
   \label{prob:inhom}
   Recall that $\max_{n \le N} C(3,n) \le C(3,\le N)$, that $C(3,\le N) \le 2 + \frac1\pi \log(N+1)$ by \cite[Proposition~3.1 and Theorem~2.8]{Hartz2025vonNeumann}
-  (and $C(3,\le N) \le \frac43 + \frac13 \log N$ by Proposition~\ref{prop:log}), and that $\sup_n C(3,n) \le 21.38$ by Theorem~\ref{thm:upper}.
+  (and $C(3,\le N) \le \frac43 + \frac13 \log N$ by Proposition~\ref{prop:log}), and that $\sup_n C(3,n) \le 12.11$ by Theorem~\ref{thm:upper}.
   \begin{enumerate}[label=(\alph*)]
     \item (Local rigidity) Let $p \in P_N$ be an extremal homogeneous polynomial of degree $N \ge 2$ satisfying $\|p\|_\infty = 1$ and $\|p\|_{\SA} = C(3,N)$,
       and let $\Pi \subset \TT^3$ denote its peak set. Determine whether, for every polynomial $q \in \bigoplus_{k=0}^{N-1} P_k$ of lower degree $\deg q \le N-1$ with
@@ -936,7 +982,7 @@ Recall that for a nonzero ternary form $F$ of degree $n$ (or equivalently, a non
       On a graded model $T$ of top degree $N$ as in Proposition~\ref{prop:graded_model}, lower-degree terms do not contribute to first order:
       $q(T)[1] \in \bigoplus_{k<N} A_k$ is orthogonal to $p(T)[1] \in A_N$, so $\|(p + \varepsilon q)(T)[1]\|^2 = \|p(T)[1]\|^2 + \varepsilon^2 \|q(T)[1]\|^2$.
       Whether an analogous first-order vanishing holds for extremal tuples that are not graded is open.
-    \item (Global comparison) Is $C(3,\le N) = \max_{n \le N} C(3,n)$ for every $N \ge 1$? An affirmative answer for all $N$ would imply $C(3) \le 21.38$.
+    \item (Global comparison) Is $C(3,\le N) = \max_{n \le N} C(3,n)$ for every $N \ge 1$? An affirmative answer for all $N$ would imply $C(3) \le 12.11$.
       Even the quadratic case $N = 2$ appears to be open.
   \end{enumerate}
 \end{problem}
@@ -956,8 +1002,9 @@ polynomials with $\|p\|_\infty \le 1$, and vectors with $\|x\| \le 1$, whereas \
 The degree-restricted constant $C(3,n)$ is not introduced as a standalone definition in Lean; the stated bounds for $C(3,13)$ and $C(3,16)$ (and for the degrees in Table~\ref{tab:lean_degrees}) follow because homogeneity of each witness polynomial is verified directly as part of its certificate.
 \begingroup\sloppy
 The lower bounds of Theorem~\ref{thm:main_lower}, Corollary~\ref{cor:tensor} and Table~\ref{tab:lean_degrees} are stated for \lean{PolydiskSchurAglerAndHolbrook.vonNeumannConstant}; the degree-$16$ bound is in addition stated for \lean{TridiskHilbertBridge.vonNeumannConstantHilbert}, and Proposition~\ref{prop:hilbert} (\lean{TridiskHilbertBridge.vonNeumannConstant_le_vonNeumannConstantHilbert}) transfers every lower bound to the Hilbert-space constant. The latter quantifies over complete complex inner product spaces in Lean's lowest universe, which suffices by the separable reduction described in the introduction.
-The upper-bound declarations \lean{AndoDilationTheorem.andoPair}, \lean{AndoDilationTheorem.norm_triOp_le}, \lean{AndoDilationTheorem.norm_triOp_le_numeric}, \lean{SquareZeroSchwarzPick.norm_aeval_le_of_sq_eq_zero} and \lean{TridiskHilbertBridge.norm_polyOp_le_log_of_contractions} take a polynomial as a finite table of coefficients and assume a bound for its modulus on the closed polydisc $\overline{\DD}^d$ (on $\overline{\DD}$ for the square-zero theorem), which for polynomials equals the supremum over $\DD^d$.
-The exact constant $22951233041/2^{30}$ of Theorem~\ref{thm:upper} is obtained from \lean{AndoDilationTheorem.norm_triOp_le}, whose constant is identified by \lean{TridiskHomogeneousVonNeumann.tridiskConstant_eq}, and the numerical form with $21.38$ is \lean{AndoDilationTheorem.norm_triOp_le_numeric}; the bound $\frac43 + \frac13\log B$ of Proposition~\ref{prop:log} is \lean{TridiskHilbertBridge.norm_polyOp_le_log_of_contractions}.
+The upper-bound declarations \lean{AndoDilationTheorem.andoPair}, \lean{AndoDilationTheorem.norm_triOp_le}, \lean{AndoDilationTheorem.norm_triOp_le_numeric}, \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved}, \lean{SquareZeroSchwarzPick.norm_aeval_le_of_sq_eq_zero}, \lean{TridiskHilbertBridge.norm_polyOp_le_log_of_contractions} and \lean{TridiskNilpotentAndFactorizationLowerBound.norm_polyOp_le_of_nilpotent} take a polynomial as a finite table of coefficients and assume a bound for its modulus on the closed polydisc $\overline{\DD}^d$ (on $\overline{\DD}$ for the square-zero theorem), which for polynomials equals the supremum over $\DD^d$; for the homogeneous tridisc bounds this equality is formalized as well (see below).
+In \lean{TridiskNilpotentAndFactorizationLowerBound.norm_polyOp_le_of_nilpotent} the nilpotency hypothesis is written $T_3^{k+1} = 0$ and the constant accordingly as $\frac83 + \frac23\log(3k+2)$; in \lean{TridiskNilpotentAndFactorizationLowerBound.log_le_four_mul_factorization} the hypothesis \eqref{eqn:conv_one} is expressed through the truncated convolution \lean{TridiskHomogeneousVonNeumann.truncConv}.
+The constant $\frac{156}{35}K_{48} + \frac{44}{35}K_4$ of Theorem~\ref{thm:upper} is \lean{TridiskImprovedConstantAndBridge.tridiskConstantImproved}; the theorem is \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved}, valid for every degree $n$ without a case distinction, its exact rational value is identified by \lean{TridiskImprovedConstantAndBridge.tridiskConstantImproved_eq}, and the numerical form with $12.11$ is \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved_numeric}. The general splitting with two cut-offs and arbitrary band ratios is \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_of_cutoffs}. The equivalence of supremum bounds over the open and the closed polydisc is \lean{TridiskImprovedConstantAndBridge.sup_openPolydisk_le_iff_closedPolydisk} for polynomials in $d$ variables and \lean{TridiskImprovedConstantAndBridge.sup_openTridisk_le_iff_closedTridisk} for coefficient tables, and \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved_of_openTridisk} states Theorem~\ref{thm:upper} with the hypothesis on the open tridisc. The constant $22951233041/2^{30}$ of Remark~\ref{rem:symmetric} is obtained from \lean{AndoDilationTheorem.norm_triOp_le}, whose constant is identified by \lean{TridiskHomogeneousVonNeumann.tridiskConstant_eq}, and the numerical form with $21.38$ is \lean{AndoDilationTheorem.norm_triOp_le_numeric}; the bound $\frac43 + \frac13\log B$ of Proposition~\ref{prop:log} is \lean{TridiskHilbertBridge.norm_polyOp_le_log_of_contractions}.
 The four intermediate certificates for $n = 4, 5, 6, 8$ in Table~\ref{tab:lean_degrees} (modules \texttt{TridiskQuarticRecord}, \texttt{TridiskQuinticRecord}, \texttt{TridiskSexticRecord} and \texttt{TridiskOcticRecord}) belong to the full library \texttt{operator-theory-lean} and are omitted from the lightweight repository \texttt{tridisc-von-neumann-lean}, since their kernel checks need considerably more memory.
 \par\endgroup
 
@@ -997,13 +1044,29 @@ The four intermediate certificates for $n = 4, 5, 6, 8$ in Table~\ref{tab:lean_d
   & \lean{TridiskHomogeneousVonNeumann.sum_antidiagonal_centralBinom} \\
   Cor.~\ref{cor:band_step} & \lean{TridiskHomogeneousVonNeumann.norm_triOp_band_fst} \\
   Lemma~\ref{lem:dlvp} & \lean{TridiskHomogeneousVonNeumann.norm_dlvp_multiplier_le} \\
-  Thm.~\ref{thm:upper} (with And\^o as hypothesis) & \lean{TridiskHomogeneousVonNeumann.norm_triOp_le_of_ando} \\
-  Thm.~\ref{thm:upper}, constant $22951233041/2^{30}$ & \lean{AndoDilationTheorem.norm_triOp_le} \\
+  Lemma~\ref{lem:dlvp}, ratio $s$ & \lean{TridiskImprovedConstantAndBridge.isMultiplier_dlvp_ratio} \\
+  Thm.~\ref{thm:upper}, splitting with two cut-offs & \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_of_cutoffs} \\
+  Thm.~\ref{thm:upper}, constant $\frac{156}{35}K_{48} + \frac{44}{35}K_4$ & \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved} \\
+  & \lean{TridiskImprovedConstantAndBridge.tridiskConstantImproved_eq} \\
+  & \lean{TridiskImprovedConstantAndBridge.sum_sq_cbc_fortyEight} \\
+  Thm.~\ref{thm:upper}, constant $12.11$ & \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved_numeric} \\
+  & \lean{TridiskImprovedConstantAndBridge.tridiskConstantImproved_lt} \\
+  Thm.~\ref{thm:upper}, open tridisc & \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved_of_openTridisk} \\
+  Open versus closed polydisc & \lean{TridiskImprovedConstantAndBridge.sup_openPolydisk_le_iff_closedPolydisk} \\
+  & \lean{TridiskImprovedConstantAndBridge.sup_openTridisk_le_iff_closedTridisk} \\
+  & \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_of_openTridisk} \\
+  Rem.~\ref{rem:symmetric} (with And\^o as hypothesis) & \lean{TridiskHomogeneousVonNeumann.norm_triOp_le_of_ando} \\
+  Rem.~\ref{rem:symmetric}, constant $22951233041/2^{30}$ & \lean{AndoDilationTheorem.norm_triOp_le} \\
   & \lean{TridiskHomogeneousVonNeumann.tridiskConstant_eq} \\
-  Thm.~\ref{thm:upper}, constant $21.38$ & \lean{AndoDilationTheorem.norm_triOp_le_numeric} \\
+  Rem.~\ref{rem:symmetric}, constant $21.38$ & \lean{AndoDilationTheorem.norm_triOp_le_numeric} \\
   & \lean{TridiskHomogeneousVonNeumann.tridiskConstant_lt} \\
   And\^o's inequality & \lean{AndoDilationTheorem.andoPair} \\
   Prop.~\ref{prop:log}, bound $\frac43 + \frac13\log B$ & \lean{TridiskHilbertBridge.norm_polyOp_le_log_of_contractions} \\
+  Prop.~\ref{prop:nilpotent} & \lean{TridiskNilpotentAndFactorizationLowerBound.norm_polyOp_le_of_nilpotent} \\
+  & \lean{TridiskNilpotentAndFactorizationLowerBound.norm_polyOp_le_of_pow_eq_zero} \\
+  Prop.~\ref{prop:factorization_lower} & \lean{TridiskNilpotentAndFactorizationLowerBound.log_le_four_mul_factorization} \\
+  & \lean{TridiskNilpotentAndFactorizationLowerBound.harmonic_le_four_mul_factorization} \\
+  Prop.~\ref{prop:factorization_lower}, Schur's test & \lean{TridiskNilpotentAndFactorizationLowerBound.hilbert_schur_le} \\
 \end{longtable}
 }
 

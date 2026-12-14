@@ -16,8 +16,10 @@ witnesses are homogeneous polynomials evaluated on graded models attached to the
 $\mathbb C[z_1,z_2,z_3]/\operatorname{Ann}(F)$ of a ternary form $F$ of Waring rank $3$; each
 bound is reduced to a blockwise $3\times 3$ LDL contractivity check and a Hermitian sum-of-squares
 certificate on $\mathbb T^2$, verified by the Lean kernel. The library also contains an explicit
-uniform bound $\sup_n C(3,n) \le 21.38$ via Andô's dilation, and a norm bound for polynomials in
-square-zero operators.
+uniform bound $\sup_n C(3,n) \le 12.11$ via Andô's dilation (the supremum may be taken over the
+open tridisc; the open/closed equivalence is formalised), a degree-free $O(\log k)$ bound when one
+contraction is nilpotent of order $k$, a lower bound $\frac14\log(n+2)$ for the factorizations in
+Hartz's one-variable argument, and a norm bound for polynomials in square-zero operators.
 
 ## Main results
 
@@ -28,7 +30,10 @@ square-zero operators.
 | $C(3) \ge 13837/10000$ (degree 13) | `TridiskDegree13Record.vonNeumannConstant_three_ge_deg13_sharp_bound` |
 | $C(3m) \ge (6973/5000)^m$ | `TridiskDegree16Record.deg16_bound_pow_le_vonNeumannConstant` |
 | certificate soundness | `GaussianIntTridiskCertificate.TridiskCert.le_ratio` |
-| $\sup_n C(3,n) \le 21.38$ | `AndoDilationTheorem.norm_triOp_le_numeric` |
+| $\sup_n C(3,n) \le 12.11$ | `TridiskImprovedConstantAndBridge.norm_triOp_le_improved_numeric` |
+| open versus closed polydisc | `TridiskImprovedConstantAndBridge.sup_openPolydisk_le_iff_closedPolydisk` |
+| nilpotent $T_3$: $O(\log k)$ in any degree | `TridiskNilpotentAndFactorizationLowerBound.norm_polyOp_le_of_nilpotent` |
+| factorization lower bound $\frac14\log(n+2)$ | `TridiskNilpotentAndFactorizationLowerBound.log_le_four_mul_factorization` |
 | Andô's inequality (dilation of a commuting pair) | `AndoDilationTheorem.andoPair` |
 | square-zero operators | `SquareZeroSchwarzPick.norm_aeval_le_of_sq_eq_zero` |
 
@@ -56,14 +61,14 @@ The axiom audit prints the axioms of every public theorem and definition of the 
 lake env lean AxiomAudit.lean
 ```
 
-All 2704 entries depend at most on the standard axioms `propext`, `Classical.choice` and
+All 2746 entries depend at most on the standard axioms `propext`, `Classical.choice` and
 `Quot.sound`; there is no `sorry` and no use of `native_decide` (`Lean.ofReduceBool`).
 
 ## Contents
 
 | Path | Description |
 |---|---|
-| `OperatorTheoryNotes/` | Lean 4 library, 48 modules (namespace `OperatorTheoryNotes`); the certificate modules `TridiskDegree13Record` and `TridiskDegree16Record` are split into part files in subdirectories of the same name |
+| `OperatorTheoryNotes/` | Lean 4 library, 50 modules (namespace `OperatorTheoryNotes`); the certificate modules `TridiskDegree13Record` and `TridiskDegree16Record` are split into part files in subdirectories of the same name |
 | `OperatorTheoryNotes.lean` | root file importing all modules |
 | `AxiomAudit.lean` | `#print axioms` for every public declaration |
 | `paper/tridisc_von_neumann.tex`, `.pdf` | the paper (with `tridisc_refs.bib`) |
