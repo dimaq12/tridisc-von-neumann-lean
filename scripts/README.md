@@ -23,34 +23,65 @@ torus `T^3` (a second-order cone program with cutting planes). For every `(xi, l
 of the dual polynomial, for rank three and rank four, and reports the best values and their
 difference. All conic problems are solved with Clarabel at tolerance `1e-11`.
 
-Starting points: the rank-three models stored in `stored_models.json` (found in earlier runs),
-random starts, and lifts of the best rank-three model by a fourth point of small relative weight.
+Starting points: the models stored in `stored_models.json`, random starts, and lifts of the best
+rank-three model by a fourth point of small relative weight.
+
+The run is deterministic. Each start is stopped after a fixed number of alternating steps
+(`--iters`, or earlier if three consecutive steps gain less than `1e-10`); no timers are used. The
+random starts of rank `r` in degree `d` are drawn from their own generator
+`numpy.random.default_rng([seed, d, r])`, so adding or removing degrees does not change the other
+runs.
+
+## Stored models
+
+`stored_models.json` contains, for `2 <= d <= 8`, the best rank-three models found, and for
+`3 <= d <= 8` the best rank-four models, each with its dual polynomial `c` and its value
+`F_recorded`. Before optimizing, the script re-evaluates every stored model of the requested
+degrees with its stored dual polynomial, `sqrt(gt) |tau(c)| / sup_{T^3} |c|`, which is a model value
+for that functional, and stops with exit code 1 if it differs from `F_recorded` by more than `1e-6`.
+`--verify-only` performs only this check. Rank-four models whose fourth weight is small (relative
+size below `1e-2`, here `d = 4, ..., 8`) are stored in a "tangent" form: the rank-three base, the
+unit vector of the fourth point, its relative weight `eps` and its phase. For `d = 7, 8` the layer
+dimensions are `(3,4,...,4,3)`; an earlier version of this file listed `(3,4,...,4)` for these
+two models, an artefact of the rank detection in a previous version of the script.
 
 ## Running
 
 ```
 pip install -r requirements.txt
-python3 tridisc_width_test.py                 # default: d = 3..6, one start per rank, about 1 minute
-python3 tridisc_width_test.py --degrees 5 --restarts 40 --nm 30 --budget 60 --wall 880 --seed 7 --out w_d5.json
+python3 tridisc_width_test.py                                     # d = 3..6, one start per rank
+python3 tridisc_width_test.py --degrees 2,3,4,5,6,7,8 --verify-only
 ```
 
-The second line is the setting used for the values below (one process per degree, about 15 minutes
-of one core each). Output: a table `d, rank 3, rank 4, rank4 - rank3, number of starts, layer dimensions`.
+## Results
 
-## Results (setting of the second line, seed 7)
+The stored models for `3 <= d <= 6` are the best ones found in long searches (seed 7, six to eight
+starts per rank and degree, about one CPU minute per start); their values, as re-evaluated by
+`--verify-only`, are
 
-| d | rank 3 | rank 4 | rank 4 - rank 3 | starts (rank 3 / rank 4) | layer dimensions, rank 4 |
-|---|---|---|---|---|---|
-| 3 | 1.25418609 | 1.25457687 | 3.91e-04 | 7 / 8 | (1,3,3,1) |
-| 4 | 1.27957321 | 1.27961739 | 4.42e-05 | 6 / 7 | (1,3,4,3,1) |
-| 5 | 1.29938389 | 1.29943693 | 5.30e-05 | 6 / 6 | (1,3,4,4,3,1) |
-| 6 | 1.31700733 | 1.31699422 | -1.31e-05 | 7 / 5 | (1,3,4,4,4,3,1) |
+| d | rank 3 | rank 4 | rank 4 - rank 3 | layer dimensions, rank 4 |
+|---|---|---|---|---|
+| 3 | 1.25418609 | 1.25457687 | 3.91e-04 | (1,3,3,1) |
+| 4 | 1.27957321 | 1.27961739 | 4.42e-05 | (1,3,4,3,1) |
+| 5 | 1.29938389 | 1.29943693 | 5.30e-05 | (1,3,4,4,3,1) |
+| 6 | 1.31700732 | 1.31699418 | -1.31e-05 | (1,3,4,4,4,3,1) |
+
+The default run (one start per rank, i.e. three alternating steps from each stored model) gives
+
+| d | rank 3 | rank 4 | rank 4 - rank 3 | layer dimensions, rank 4 |
+|---|---|---|---|---|
+| 3 | 1.25418609 | 1.25457692 | 3.91e-04 | (1,3,3,1) |
+| 4 | 1.27957336 | 1.27961740 | 4.40e-05 | (1,3,4,3,1) |
+| 5 | 1.29938389 | 1.29943695 | 5.31e-05 | (1,3,4,4,3,1) |
+| 6 | 1.31700734 | 1.31699565 | -1.17e-05 | (1,3,4,4,4,3,1) |
+
+(about two minutes; two runs give identical output).
 
 In degrees 4 to 6 the differences are of the size of the changes produced by further polishing
 of a single run and cannot be told apart from incomplete convergence. In degree 3 every functional
-has Hilbert function (1,3,3,1); the best rank-four functional found has a fourth weight of relative
-size about 0.02 and lies at relative distance about 2e-3 from the rank-three functionals, and it
-improves on the best rank-three value by 3.9e-4.
+has Hilbert function (1,3,3,1); the best stored rank-four functional has a fourth weight of
+relative size about 0.02 and lies at relative distance about 2e-3 from the rank-three
+functionals.
 
 The values are local maxima found numerically; they are lower bounds for the suprema over each
 model class and carry no claim of global optimality.

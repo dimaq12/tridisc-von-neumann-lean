@@ -15,10 +15,18 @@ alternating (a) a Nelder-Mead step in (xi, lam) for the current dual polynomial 
 cutting-plane SOCP for the dual norm, from several starting points: random points, and lifts of the best rank-3
 model by a fourth point of small weight.  All solves use Clarabel with tolerance TOL.
 
+The run is deterministic: every start is stopped by a fixed iteration count (no timers), and the starts of the
+pair (d, r) draw from their own generator np.random.default_rng([seed, d, r]).  Before optimizing, every stored
+model of the requested degrees is re-evaluated with its stored dual polynomial; the value obtained this way is a
+valid model value F for that functional, and it must reproduce the recorded value up to VERIFY_TOL (exit code 1
+otherwise).  Stored models are given either by their packed parameters "x" or, for rank-four models whose fourth
+weight is tiny, in the "tangent" form (a rank-three base, the fourth point, and its relative weight eps).
+
 Nothing here is a proof: the values are local maxima found numerically and are lower bounds for the model suprema.
 Usage:
-    python3 tridisc_width_test.py                      # quick run (d = 3..6, few restarts), about 1-2 minutes
-    python3 tridisc_width_test.py --restarts 20 --nm 30 --budget 60 --wall 1050 --degrees 6 --out d6.json
+    python3 tridisc_width_test.py                      # quick run (d = 3..6, one start per rank)
+    python3 tridisc_width_test.py --degrees 2,3,4,5,6,7,8 --verify-only   # re-evaluate all stored models
+    python3 tridisc_width_test.py --degrees 3 --restarts 8 --nm 30 --iters 40 --seed 7 --out d3.json
 """
 import os
 for _v in ('OMP', 'OPENBLAS', 'MKL', 'NUMEXPR'):
@@ -31,6 +39,7 @@ import clarabel
 
 TOL = 1e-11
 NM_FEV = 30          # Nelder-Mead evaluations per parameter in each x-step
+VERIFY_TOL = 1e-6    # stored models: |F(stored x, stored dual polynomial) - F_recorded| must be below this
 
 
 def levels(d):
@@ -224,16 +233,17 @@ def G_val(x, c, r, d):
         return 0.0
 
 
-def optimize(d, r, x0, budget, rng, pert=0.0):
+def optimize(d, r, x0, iters, rng, pert=0.0):
+    """at most 'iters' alternating steps; stops earlier when three consecutive steps gain less than 1e-10."""
     t0 = time.process_time()
     x = normalize(np.asarray(x0, float) + pert * rng.standard_normal(8 * r), r, d)
     DN = DualNorm(d, stol=1e-9, maxround=40); c = None; hist = []
-    for it in range(200):
+    for it in range(iters):
         gt, P, lam, sizes = gt_of(x, r, d); tau = tau_of(P, lam, d)
         dn, cn = DN(tau)
         if c is None or abs(np.sum(tau * cn)) > abs(np.sum(tau * c)): c = cn
         Fc = float(np.sqrt(max(gt, 0)) * abs(np.sum(tau * c))); hist.append(Fc)
-        if (len(hist) > 3 and hist[-1] < hist[-4] + 1e-10) or time.process_time() - t0 > budget: break
+        if len(hist) > 3 and hist[-1] < hist[-4] + 1e-10: break
         res = minimize(lambda y: -G_val(y, c, r, d), x, method='Nelder-Mead',
                        options=dict(maxfev=NM_FEV * len(x), xatol=1e-11, fatol=1e-13, adaptive=True))
         if -res.fun > Fc: x = normalize(res.x, r, d)
@@ -259,35 +269,69 @@ def lift(o, rng, w=0.05):
     return pack(np.vstack([P, q / np.linalg.norm(q)]), np.r_[lam, w * np.linalg.norm(lam) * np.exp(2j * np.pi * rng.random())])
 
 
+def unpack_stored(o):
+    """packed parameters of a stored model; the "tangent" form stores a rank-four functional
+    tau = tau_base + eps * |lam_base| * e^{i phase} ev_{xi4} through its rank-three base, the unit vector xi4 and eps."""
+    if o.get('param', 'x') == 'tangent':
+        P, lam = unpack(np.array(o['base_x'], float), 3)
+        xi4 = np.array(o['xi4_re']) + 1j * np.array(o['xi4_im'])
+        lam4 = o['eps'] * np.linalg.norm(lam) * np.exp(1j * o['phase'])
+        return pack(np.vstack([P, xi4]), np.r_[lam, lam4])
+    return np.array(o['x'], float)
+
+
+def tangent_form(o):
+    """the "tangent" form of a rank-four model (see unpack_stored)."""
+    P, lam = unpack(np.array(o['x'], float), 4)
+    m = int(np.argmin(np.abs(lam))); keep = [k for k in range(4) if k != m]
+    nb = np.linalg.norm(lam[keep]); s4 = np.linalg.norm(P[m])
+    xi4 = P[m] / s4; lam4 = lam[m] * s4 ** o['d']
+    return dict(d=o['d'], r=4, param='tangent', F_recorded=o['F'], base_x=pack(P[keep], lam[keep]).tolist(),
+                xi4_re=xi4.real.tolist(), xi4_im=xi4.imag.tolist(), eps=float(abs(lam4) / nb),
+                phase=float(np.angle(lam4)), sizes=o['sizes'], c_re=o['c_re'], c_im=o['c_im'])
+
+
+def stored_entry(o):
+    if o['r'] == 4 and min(np.abs(unpack(np.array(o['x']), 4)[1])) < 1e-2 * np.linalg.norm(unpack(np.array(o['x']), 4)[1]):
+        return tangent_form(o)
+    return dict(d=o['d'], r=o['r'], F_recorded=o['F'], x=o['x'], sizes=o['sizes'], c_re=o['c_re'], c_im=o['c_im'])
+
+
 def load_stored(path):
     if path and os.path.exists(path):
         return {(o['d'], o['r']): o for o in json.load(open(path))}
     return {}
 
 
-def run(d, restarts, budget, seed, log, stored, wall):
+def verify_stored(o):
+    """value of the stored functional with its stored dual polynomial c: sqrt(gt) |tau(c)| / sup_{T^3} |c|."""
+    d, r = o['d'], o['r']; x = unpack_stored(o)
+    gt, P, lam, sizes = gt_of(x, r, d); tau = tau_of(P, lam, d)
+    c = np.array(o['c_re']) + 1j * np.array(o['c_im'])
+    return float(np.sqrt(max(gt, 0.0)) * abs(np.sum(tau * c)) / DualNorm(d, K0=24).sup(c)), sizes
+
+
+def run(d, restarts, iters, seed, log, stored):
     """rank 3: polish of the stored rank-3 model (if any) plus random starts; rank 4: polish of the stored rank-4
-    model (if any), lifts of the best rank-3 model by a fourth point of relative weight 1e-1, 1e-2, 1e-3, and random starts.
-    'restarts' counts the starts per rank; 'wall' (seconds) caps the total time spent on this degree."""
-    t_end = time.time() + wall
-    rng = np.random.default_rng(seed + 1000 * d)
+    model (if any), lifts of the best rank-3 model by a fourth point of relative weight 1e-1, 1e-2, 1e-3, and random
+    starts.  'restarts' counts the starts per rank; the starts of rank r use np.random.default_rng([seed, d, r])."""
     res = {3: [], 4: []}
-    starts3 = ([('stored', stored[(d, 3)]['x'])] if (d, 3) in stored else [])
+    rng3 = np.random.default_rng([seed, d, 3])
+    starts3 = ([('stored', unpack_stored(stored[(d, 3)]))] if (d, 3) in stored else [])
     starts3 += [('random', None)] * max(0, restarts - len(starts3))
     for s, (kind, x0) in enumerate(starts3[:max(restarts, 1)]):
-        if s > 0 and time.time() > t_end - wall / 2: break
-        o = optimize(d, 3, x0 if x0 is not None else random_start(3, rng), budget, rng); o['start'] = kind
+        o = optimize(d, 3, x0 if x0 is not None else random_start(3, rng3), iters, rng3); o['start'] = kind
         res[3].append(o); print(f'd={d} r=3 start {s} ({kind}): F={o["F"]:.10f}', file=log, flush=True)
     b3 = max(res[3], key=lambda o: o['F'])
-    starts4 = ([('stored', stored[(d, 4)]['x'])] if (d, 4) in stored else [])
+    rng4 = np.random.default_rng([seed, d, 4])
+    starts4 = ([('stored', unpack_stored(stored[(d, 4)]))] if (d, 4) in stored else [])
     s = 0
     while len(starts4) < max(restarts, 1):
         starts4.append(('lift', -1 - (s // 2) % 3) if s % 2 == 0 else ('random', None)); s += 1
     for s, (kind, x0) in enumerate(starts4):
-        if s > 0 and time.time() > t_end: break
-        if kind == 'lift': x0 = lift(b3, rng, w=10.0 ** x0)
-        elif kind == 'random': x0 = random_start(4, rng)
-        o = optimize(d, 4, x0, budget, rng); o['start'] = kind
+        if kind == 'lift': x0 = lift(b3, rng4, w=10.0 ** x0)
+        elif kind == 'random': x0 = random_start(4, rng4)
+        o = optimize(d, 4, x0, iters, rng4); o['start'] = kind
         res[4].append(o)
         print(f'd={d} r=4 start {s} ({kind}): F={o["F"]:.10f} sizes={o["sizes"]}', file=log, flush=True)
     return res
@@ -298,30 +342,46 @@ def main():
     ap.add_argument('--degrees', default='3,4,5,6')
     ap.add_argument('--restarts', type=int, default=1, help='starts per rank and degree')
     ap.add_argument('--nm', type=int, default=10, help='Nelder-Mead evaluations per parameter in each x-step')
-    ap.add_argument('--budget', type=float, default=3.0, help='CPU seconds per start (soft)')
-    ap.add_argument('--wall', type=float, default=25.0, help='wall-clock cap (seconds) per degree')
+    ap.add_argument('--iters', type=int, default=3, help='maximal number of alternating steps per start')
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--stored', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stored_models.json'),
                     help='JSON file with previously found models used as starting points ("" for none)')
     ap.add_argument('--out', default=None)
+    ap.add_argument('--verify-only', action='store_true', help='only re-evaluate the stored models of the given degrees')
+    ap.add_argument('--save-best', default=None, help='write the best rank-3 and rank-4 model of each degree here '
+                    '(format of stored_models.json)')
     a = ap.parse_args()
     global NM_FEV
     NM_FEV = a.nm
     stored = load_stored(a.stored)
-    t0 = time.time(); summary = []; full = {}
-    for d in map(int, a.degrees.split(',')):
-        res = run(d, a.restarts, a.budget, a.seed, sys.stderr, stored, a.wall)
+    degrees = list(map(int, a.degrees.split(',')))
+    t0 = time.time(); ok = True
+    for key in sorted(stored):
+        if key[0] not in degrees: continue
+        o = stored[key]; Fv, sizes = verify_stored(o); good = abs(Fv - o['F_recorded']) < VERIFY_TOL; ok &= good
+        print(f'stored model d={key[0]} r={key[1]} ({o.get("param", "x")}): F={Fv:.10f}, recorded {o["F_recorded"]:.10f}, '
+              f'layer dims {sizes}: {"ok" if good else "MISMATCH"}')
+    if a.verify_only:
+        sys.exit(0 if ok else 1)
+    summary = []; full = {}; best = []
+    for d in degrees:
+        res = run(d, a.restarts, a.iters, a.seed, sys.stderr, stored)
         F3 = max(o['F'] for o in res[3]); F4 = max(o['F'] for o in res[4])
         b4 = max(res[4], key=lambda o: o['F'])
         summary.append(dict(d=d, F_rank3=F3, F_rank4=F4, gap=F4 - F3, sizes_rank4=b4['sizes'],
-                            starts_rank3=len(res[3]), starts_rank4=len(res[4]), budget=a.budget, seed=a.seed))
+                            starts_rank3=len(res[3]), starts_rank4=len(res[4]), iters=a.iters, seed=a.seed))
         full[d] = res
+        best += [stored_entry(max(res[3], key=lambda o: o['F'])), stored_entry(b4)]
     print(f'{"d":>2} {"rank 3":>13} {"rank 4":>13} {"rank4 - rank3":>14}  starts  layer dims (rank 4)')
     for s_ in summary:
         print(f'{s_["d"]:>2} {s_["F_rank3"]:13.8f} {s_["F_rank4"]:13.8f} {s_["gap"]:14.2e}  {s_["starts_rank3"]:>2}/{s_["starts_rank4"]:<2}  {s_["sizes_rank4"]}')
     print(f'wall time {time.time() - t0:.1f} s')
     if a.out:
         json.dump(dict(summary=summary, runs={str(k): v for k, v in full.items()}), open(a.out, 'w'))
+    if a.save_best:
+        json.dump(best, open(a.save_best, 'w'))
+    if not ok:
+        sys.exit(1)
 
 
 if __name__ == '__main__':

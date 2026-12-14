@@ -44,6 +44,7 @@
 \author{Dmitry Serikov}
 \email{dmitry.serikoff@gmail.com}
 \urladdr{https://github.com/dimaq12/tridisc-von-neumann-lean}
+\urladdr{https://github.com/dimaq12/operator-theory-lean}
 \date{December 2026}
 
 \subjclass[2020]{Primary 47A13; Secondary 47A30, 47A60, 13H10}
@@ -198,10 +199,10 @@ Propositions~\ref{prop:hilbert}, \ref{prop:log}, \ref{prop:nilpotent} and \ref{p
 Mathlib \cite{Mathlib2020}; the formalization includes a complete proof of And\^o's inequality for pairs of commuting contractions on Hilbert spaces of arbitrary dimension.
 Appendix~\ref{app:lean} records the corresponding Lean declarations.
 The upper-bound declarations (And\^o's inequality, Theorems~\ref{thm:upper} and~\ref{thm:square_zero}, and Propositions~\ref{prop:log} and~\ref{prop:nilpotent}) are stated for polynomials given by finite coefficient tables, under a hypothesis bounding $|p|$ on the closed polydisc $\overline{\DD}^d$ (respectively, $|q|$ on the closed disc $\overline{\DD}$); for polynomials this supremum coincides with the supremum over the open polydisc used in the text, by continuity.
-This coincidence is itself part of the formalization, both for elements of the polynomial ring in $d$ variables and for the coefficient tables used in the upper bounds, and Theorem~\ref{thm:upper} is also stated in Lean with the hypothesis $\sup_{\DD^3}|p| \le S$ on the open tridisc.
+This coincidence is itself part of the formalization, both for elements of the polynomial ring in $d$ variables and for the coefficient tables used in the upper bounds, and Theorem~\ref{thm:upper} is also stated in Lean with the hypothesis $\sup_{\DD^3}|p| \le S$ on the open tridisc, both for coefficient tables and for homogeneous elements of the polynomial ring $\CC[z_1,z_2,z_3]$ evaluated at a commuting triple.
 The Hilbert-space form of the constant $C(d)$ is formalized with Hilbert spaces in Lean's lowest universe; this loses no generality, because for commuting strict contractions $T$, a polynomial $p$ and a vector $x$, the closed linear span of the vectors $W x$, with $W$ ranging over the countably many finite words in $T_1,T_1^*,\ldots,T_d,T_d^*$, is a separable reducing subspace on which $\|p(T)x\|$ is computed, and every separable Hilbert space is isometrically isomorphic to $\CC^N$ or $\ell^2$ (this standard reduction is not itself part of the formalization).
 All numerical values reported in the paper that are not covered by the formalization are explicitly labeled as uncertified floating-point computations.
-The Lean source files are available at \url{https://github.com/dimaq12/tridisc-von-neumann-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173364}), building on the companion operator-theory library at \url{https://github.com/dimaq12/operator-theory-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173375}).
+The Lean source files are available at \url{https://github.com/dimaq12/tridisc-von-neumann-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173364}), building on the companion operator-theory library at \url{https://github.com/dimaq12/operator-theory-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173375}). The same text of this paper is distributed with both repositories; the four certificates for $n = 4, 5, 6, 8$ in Table~\ref{tab:lean_degrees} are contained only in \texttt{operator-theory-lean} (see Appendix~\ref{app:lean}).
 
 \subsection*{Organization}
 The remainder of the paper is organized as follows.
@@ -624,7 +625,7 @@ In degrees $3 \le n \le 6$ we compared ranks three and four on the Gorenstein mo
     \bottomrule
   \end{tabular}
   \medskip
-  \caption{Formally verified lower bounds. Each bound also holds for $C(3)$. The certificates for $n=4,5,6,8$ are formalised in the companion library \texttt{operator-theory-lean} and are not part of the repository accompanying this paper.}
+  \caption{Formally verified lower bounds. Each bound also holds for $C(3)$. The certificates for $n = 4, 5, 6, 8$ are contained in \texttt{operator-theory-lean} only.}
   \label{tab:lean_degrees}
 \end{table}
 
@@ -633,7 +634,7 @@ In degrees $3 \le n \le 6$ we compared ranks three and four on the Gorenstein mo
   \begin{tabular}{@{}lllllllll@{}}
     \toprule
     $n$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ \\
-    ratio & $1.2313$ & $1.2542$ & $1.2795$ & $1.2994$ & $1.3170$ & $1.3318$ & $1.3445$ & $1.3555$ \\
+    ratio & $1.2313$ & $1.2542$ & $1.2796$ & $1.2994$ & $1.3170$ & $1.3318$ & $1.3445$ & $1.3555$ \\
     \midrule
     $n$ & $10$ & $11$ & $12$ & $13$ & $14$ & $15$ & $16$ & \\
     ratio & $1.3650$ & $1.3732$ & $1.3805$ & $1.3857$ & $1.3855$ & $1.3897$ & $1.3950$ & \\
@@ -976,7 +977,8 @@ Recall that for a nonzero ternary form $F$ of degree $n$ (or equivalently, a non
     \item Establish an explicit upper bound for $\sup_n C_{\mathrm{War}}(3;n,2)$ that is substantially smaller than $12.11$.
       Is $\sup_n C_{\mathrm{War}}(3;n,2) < \sup_n C_{\mathrm{War}}(3;n,3)$?
     \item (Rank-three sufficiency) Does $C_{\mathrm{War}}(3;n,3) = C(3,n)$ hold for every $n \ge 1$? If not, determine the smallest degree $n$ for which
-      $C_{\mathrm{War}}(3;n,4) > C_{\mathrm{War}}(3;n,3)$.
+      $C_{\mathrm{War}}(3;n,3) < C(3,n)$.
+      Independently of the answer, decide rigorously whether the strict inequality $C_{\mathrm{War}}(3;3,4) > C_{\mathrm{War}}(3;3,3)$, suggested by the floating-point computations of Section~\ref{sec:certificates}, holds; since $C_{\mathrm{War}}(3;3,4) \le C(3,3)$, an affirmative answer would show that rank-three sufficiency fails, in some degree $n \le 3$.
     \item Does $C(3,2) = C_{\mathrm{War}}(3;2,2)$ hold; in other words, is the quadratic tridisc constant attained on four-dimensional models with Hilbert function $(1,2,1)$?
   \end{enumerate}
 \end{problem}
@@ -1024,8 +1026,8 @@ The degree-restricted constant $C(3,n)$ is not introduced as a standalone defini
 The lower bounds of Theorem~\ref{thm:main_lower}, Corollary~\ref{cor:tensor} and Table~\ref{tab:lean_degrees} are stated for \lean{PolydiskSchurAglerAndHolbrook.vonNeumannConstant}; the degree-$16$ bound is in addition stated for \lean{TridiskHilbertBridge.vonNeumannConstantHilbert}, and Proposition~\ref{prop:hilbert} (\lean{TridiskHilbertBridge.vonNeumannConstant_le_vonNeumannConstantHilbert}) transfers every lower bound to the Hilbert-space constant. The latter quantifies over complete complex inner product spaces in Lean's lowest universe, which suffices by the separable reduction described in the introduction.
 The upper-bound declarations \lean{AndoDilationTheorem.andoPair}, \lean{AndoDilationTheorem.norm_triOp_le}, \lean{AndoDilationTheorem.norm_triOp_le_numeric}, \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved}, \lean{SquareZeroSchwarzPick.norm_aeval_le_of_sq_eq_zero}, \lean{TridiskHilbertBridge.norm_polyOp_le_log_of_contractions} and \lean{TridiskNilpotentAndFactorizationLowerBound.norm_polyOp_le_of_nilpotent} take a polynomial as a finite table of coefficients and assume a bound for its modulus on the closed polydisc $\overline{\DD}^d$ (on $\overline{\DD}$ for the square-zero theorem), which for polynomials equals the supremum over $\DD^d$; for the homogeneous tridisc bounds this equality is formalized as well (see below).
 In \lean{TridiskNilpotentAndFactorizationLowerBound.norm_polyOp_le_of_nilpotent} the nilpotency hypothesis is written $T_3^{k+1} = 0$ and the constant accordingly as $\frac83 + \frac23\log(3k+2)$; in \lean{TridiskNilpotentAndFactorizationLowerBound.log_le_four_mul_factorization} the hypothesis \eqref{eqn:conv_one} is expressed through the truncated convolution \lean{TridiskHomogeneousVonNeumann.truncConv}.
-The constant $\frac{156}{35}K_{48} + \frac{44}{35}K_4$ of Theorem~\ref{thm:upper} is \lean{TridiskImprovedConstantAndBridge.tridiskConstantImproved}; the theorem is \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved}, valid for every degree $n$ without a case distinction, its exact rational value is identified by \lean{TridiskImprovedConstantAndBridge.tridiskConstantImproved_eq}, and the numerical form with $12.11$ is \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved_numeric}. The general splitting with two cut-offs and arbitrary band ratios is \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_of_cutoffs}. The equivalence of supremum bounds over the open and the closed polydisc is \lean{TridiskImprovedConstantAndBridge.sup_openPolydisk_le_iff_closedPolydisk} for polynomials in $d$ variables and \lean{TridiskImprovedConstantAndBridge.sup_openTridisk_le_iff_closedTridisk} for coefficient tables, and \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved_of_openTridisk} states Theorem~\ref{thm:upper} with the hypothesis on the open tridisc. The constant $22951233041/2^{30}$ of Remark~\ref{rem:symmetric} is obtained from \lean{AndoDilationTheorem.norm_triOp_le}, whose constant is identified by \lean{TridiskHomogeneousVonNeumann.tridiskConstant_eq}, and the numerical form with $21.38$ is \lean{AndoDilationTheorem.norm_triOp_le_numeric}; the bound $\frac43 + \frac13\log B$ of Proposition~\ref{prop:log} is \lean{TridiskHilbertBridge.norm_polyOp_le_log_of_contractions}.
-The four intermediate certificates for $n = 4, 5, 6, 8$ in Table~\ref{tab:lean_degrees} (modules \texttt{TridiskQuarticRecord}, \texttt{TridiskQuinticRecord}, \texttt{TridiskSexticRecord} and \texttt{TridiskOcticRecord}) belong to the full library \texttt{operator-theory-lean} and are omitted from the lightweight repository \texttt{tridisc-von-neumann-lean}, since their kernel checks need considerably more memory.
+The constant $\frac{156}{35}K_{48} + \frac{44}{35}K_4$ of Theorem~\ref{thm:upper} is \lean{TridiskImprovedConstantAndBridge.tridiskConstantImproved}; the theorem is \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved}, valid for every degree $n$ without a case distinction, its exact rational value is identified by \lean{TridiskImprovedConstantAndBridge.tridiskConstantImproved_eq}, and the numerical form with $12.11$ is \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved_numeric}. The general splitting with two cut-offs and arbitrary band ratios is \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_of_cutoffs}. The equivalence of supremum bounds over the open and the closed polydisc is \lean{TridiskImprovedConstantAndBridge.sup_openPolydisk_le_iff_closedPolydisk} for polynomials in $d$ variables and \lean{TridiskImprovedConstantAndBridge.sup_openTridisk_le_iff_closedTridisk} for coefficient tables, and \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved_of_openTridisk} states Theorem~\ref{thm:upper} with the hypothesis on the open tridisc. For a homogeneous element $p$ of degree $n$ of the Mathlib polynomial ring in three variables and a commuting triple of contractions $T$ on a complex Hilbert space, \lean{TridiskImprovedConstantAndBridge.norm_commEval_le_improved_numeric_of_isHomogeneous} gives $\|p(T)\| \le 12.11\, S$ whenever $|p| \le S$ on the open tridisc $\DD^3$; here $p(T)$ is \lean{TridiskHilbertBridge.commEval}, the evaluation in the commutative subalgebra generated by $T$. The identity \lean{TridiskImprovedConstantAndBridge.eval_eq_triSum_of_isHomogeneous} expresses $p(z)$, and the identity \lean{TridiskImprovedConstantAndBridge.commEval_eq_triOp_of_isHomogeneous} expresses $p(T)$, through the coefficient tables used above. Finally, \lean{TridiskImprovedConstantAndBridge.vonNeumannRatiosHilbert_eq_openPolydisk} shows that in the definition of \lean{TridiskHilbertBridge.vonNeumannConstantHilbert} the normalization $\sup_{\overline{\DD}^d}|p| \le 1$ may be replaced by $\sup_{\DD^d}|p| \le 1$. The constant $22951233041/2^{30}$ of Remark~\ref{rem:symmetric} is obtained from \lean{AndoDilationTheorem.norm_triOp_le}, whose constant is identified by \lean{TridiskHomogeneousVonNeumann.tridiskConstant_eq}, and the numerical form with $21.38$ is \lean{AndoDilationTheorem.norm_triOp_le_numeric}; the bound $\frac43 + \frac13\log B$ of Proposition~\ref{prop:log} is \lean{TridiskHilbertBridge.norm_polyOp_le_log_of_contractions}.
+The four intermediate certificates for $n = 4, 5, 6, 8$ in Table~\ref{tab:lean_degrees} (modules \texttt{TridiskQuarticRecord}, \texttt{TridiskQuinticRecord}, \texttt{TridiskSexticRecord} and \texttt{TridiskOcticRecord}) belong to the full library \texttt{operator-theory-lean} and are omitted from the lightweight repository \texttt{tridisc-von-neumann-lean}, since their kernel checks need considerably more memory; the corresponding rows of the table below are marked accordingly. All other identifiers in the table exist in both repositories.
 \par\endgroup
 
 {\footnotesize
@@ -1054,7 +1056,10 @@ The four intermediate certificates for $n = 4, 5, 6, 8$ in Table~\ref{tab:lean_d
   Certificate soundness, (v) & \lean{GaussianIntTridiskCertificate.TridiskCert.le_ratio} \\
   Table~\ref{tab:lean_degrees}, $n=2$ & \lean{HolbrookDeformedQuadratic.vonNeumannConstant_three_ge_sqrt13Ratio} \\
   Table~\ref{tab:lean_degrees}, $n=3$ & \lean{TridiskLargeDegreeProbe.vonNeumannConstant_three_ge_five_fourths} \\
-  Table~\ref{tab:lean_degrees}, $n=4,5,6,8$ & formalised in the companion library \texttt{operator-theory-lean}; these four certificates are not part of this repository, since their kernel checks need considerably more memory \\
+  Table~\ref{tab:lean_degrees}, $n=4$ & \lean{TridiskQuarticRecord.vonNeumannConstant_three_ge_quartic_bound} (in \texttt{operator-theory-lean} only) \\
+  Table~\ref{tab:lean_degrees}, $n=5$ & \lean{TridiskQuinticRecord.vonNeumannConstant_three_ge_quintic_bound} (in \texttt{operator-theory-lean} only) \\
+  Table~\ref{tab:lean_degrees}, $n=6$ & \lean{TridiskSexticRecord.vonNeumannConstant_three_ge_sextic_bound} (in \texttt{operator-theory-lean} only) \\
+  Table~\ref{tab:lean_degrees}, $n=8$ & \lean{TridiskOcticRecord.vonNeumannConstant_three_ge_octic_bound} (in \texttt{operator-theory-lean} only) \\
   Lemma~\ref{lem:schwarz_pick} & \lean{SquareZeroSchwarzPick.schwarzPick_quadratic} \\
   & \lean{SquareZeroSchwarzPick.schwarzPick_real} \\
   Thm.~\ref{thm:square_zero} & \lean{SquareZeroSchwarzPick.norm_aeval_le_of_sq_eq_zero} \\
@@ -1072,9 +1077,13 @@ The four intermediate certificates for $n = 4, 5, 6, 8$ in Table~\ref{tab:lean_d
   Thm.~\ref{thm:upper}, constant $12.11$ & \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved_numeric} \\
   & \lean{TridiskImprovedConstantAndBridge.tridiskConstantImproved_lt} \\
   Thm.~\ref{thm:upper}, open tridisc & \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_improved_of_openTridisk} \\
+  Thm.~\ref{thm:upper}, homogeneous $p \in \CC[z_1,z_2,z_3]$ & \lean{TridiskImprovedConstantAndBridge.norm_commEval_le_improved_numeric_of_isHomogeneous} \\
+  & \lean{TridiskImprovedConstantAndBridge.norm_commEval_le_improved_of_isHomogeneous} \\
+  & \lean{TridiskImprovedConstantAndBridge.commEval_eq_triOp_of_isHomogeneous} \\
   Open versus closed polydisc & \lean{TridiskImprovedConstantAndBridge.sup_openPolydisk_le_iff_closedPolydisk} \\
   & \lean{TridiskImprovedConstantAndBridge.sup_openTridisk_le_iff_closedTridisk} \\
   & \lean{TridiskImprovedConstantAndBridge.norm_triOp_le_of_openTridisk} \\
+  & \lean{TridiskImprovedConstantAndBridge.vonNeumannRatiosHilbert_eq_openPolydisk} \\
   Rem.~\ref{rem:symmetric} (with And\^o as hypothesis) & \lean{TridiskHomogeneousVonNeumann.norm_triOp_le_of_ando} \\
   Rem.~\ref{rem:symmetric}, constant $22951233041/2^{30}$ & \lean{AndoDilationTheorem.norm_triOp_le} \\
   & \lean{TridiskHomogeneousVonNeumann.tridiskConstant_eq} \\

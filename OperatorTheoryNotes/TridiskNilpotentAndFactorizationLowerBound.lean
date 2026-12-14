@@ -16,13 +16,14 @@ Hartz's Proposition 3.1 (formalized as `norm_polyOp_le_log`) bounds `‖p(T)‖`
 (`norm_opEval_le_of_factorization`). This file records three facts about this mechanism.
 
 * `norm_polyOp_le_of_pow_eq_zero`, `norm_polyOp_le_of_pow_eq_zero_log` and the unconditional
-  `norm_polyOp_le_of_nilpotent`: if `T₃ ^ k = 0` (`k ≥ 1`), then for **every** polynomial `p`
-  (no restriction on the degree), `‖p(T)‖ ≤ 2 K_{3k} ‖p‖_∞ ≤ (8/3 + (2/3) log(3k-1)) ‖p‖_∞`.
-  Proof: a de la Vallée-Poussin multiplier in `z₃` equal to `1` on `[0, k-1]` and `0` on
-  `[3k, ∞)` does not change `p(T)` and at most doubles the sup norm; then Hartz's
-  Proposition 3.1 applies with `z₃`-degree `< 3k`. Consequently the von Neumann constant of
-  commuting contraction triples in which one operator is nilpotent of index `≤ k` is
-  `O(log k)`, uniformly in the degree of `p`; on `ℂ^m` this gives `O(log m)` for such triples.
+  `norm_polyOp_le_of_nilpotent`: if `T₃ ^ (k + 1) = 0` (hypothesis `hk`, `k ≥ 0`), then for
+  **every** polynomial `p` (no restriction on the degree),
+  `‖p(T)‖ ≤ 2 K_{3k+3} ‖p‖_∞ ≤ (8/3 + (2/3) log(3k+2)) ‖p‖_∞`.
+  Proof: a de la Vallée-Poussin multiplier in `z₃` equal to `1` on `[0, k]` and `0` on
+  `[3k+3, ∞)` does not change `p(T)` and at most doubles the sup norm; then Hartz's
+  Proposition 3.1 applies with `z₃`-degree `< 3k+3`. Consequently the von Neumann constant of
+  commuting contraction triples in which one operator is nilpotent of index `≤ k + 1` is
+  `O(log (k + 2))`, uniformly in the degree of `p`; on `ℂ^m` this gives `O(log m)` for such triples.
   This is a direct corollary of Hartz's estimate, recorded in explicit form.
 * `cbc_sq_ge`, `sum_sq_cbc_ge_log`: `c_l² ≥ 1/(4l)` for `l ≥ 1`, hence
   `K_{N+1} ≥ 1 + log(N+1)/4`; together with `sum_sq_cbc_le_log`, `K_{N+1}` is between

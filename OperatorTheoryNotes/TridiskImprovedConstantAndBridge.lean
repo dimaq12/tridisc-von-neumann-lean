@@ -1,5 +1,6 @@
 import Mathlib
 import OperatorTheoryNotes.AndoDilationTheorem
+import OperatorTheoryNotes.TridiskHilbertBridge
 
 /-!
 # Tridisk von Neumann inequality: the open polydisc, and a smaller uniform homogeneous constant
@@ -26,8 +27,18 @@ polydisc*, Math. Ann. 391 (2025), 5235–5264, arXiv:2311.14548).
   and `(q₁,q₂,q₃) = (48,48,4)`, for **every** degree `n` (no case distinction is needed: for
   `n < 48` the cut-offs degenerate to `a = 0`, `b = 1`),
   `‖p(T)‖ ≤ tridiskConstantImproved · sup_{𝔻̄³} |p|`, where
-  `tridiskConstantImproved = (156/35) K₄₈ + (44/35) K₄ ≈ 12.1085 < 1211/100 < 25/2`
+  `tridiskConstantImproved = (156/35) K₄₈ + (44/35) K₄ ≈ 12.1084 (< 12.1085) < 1211/100 < 25/2`
   (`tridiskConstantImproved_eq` gives the exact rational value).
+
+* `norm_commEval_le_improved_of_isHomogeneous`, `norm_commEval_le_improved_numeric_of_isHomogeneous`:
+  the same bound for an element `p` of `MvPolynomial (Fin 3) ℂ` with `p.IsHomogeneous n`, evaluated
+  at a commuting triple `T` by `TridiskHilbertBridge.commEval`, under the hypothesis
+  `sup_{𝔻³} |p| ≤ S` on the open tridisc: `‖p(T)‖ ≤ tridiskConstantImproved · S ≤ 12.11 · S`.
+  The coefficient table is `homCoeff p n`, and `eval_eq_triSum_of_isHomogeneous`,
+  `commEval_eq_triOp_of_isHomogeneous` identify `p(z)` and `p(T)` with `triSum` and `triOp`.
+* `vonNeumannRatiosHilbert_eq_openPolydisk`, `vonNeumannConstantHilbert_eq_iSup_openPolydisk`: in the
+  definition of `TridiskHilbertBridge.vonNeumannConstantHilbert` the normalisation
+  `sup_{𝔻̄^d} |p| ≤ 1` may be replaced by `sup_{𝔻^d} |p| ≤ 1`.
 
 The constants `K_q` are evaluated exactly from the recursion
 `4^{-(l+1)} C(2l+2,l+1) = 4^{-l} C(2l,l) (2l+1)/(2l+2)` (`cbc_succ`).
@@ -363,7 +374,8 @@ section Improved
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 
-/-- **Homogeneous tridisk inequality with the constant `tridiskConstantImproved ≈ 12.1085`.**
+/-- **Homogeneous tridisk inequality with the constant `tridiskConstantImproved ≈ 12.1084`
+(`< 12.1085`).**
 For commuting contractions `T₁, T₂, T₃` on any complex Hilbert space and every homogeneous
 polynomial `p` of any degree `n`, `‖p(T)‖ ≤ tridiskConstantImproved · sup_{𝔻̄³} |p|`. -/
 theorem norm_triOp_le_improved {T₁ T₂ T₃ : E →L[ℂ] E} (h₁ : ‖T₁‖ ≤ 1) (h₂ : ‖T₂‖ ≤ 1)
@@ -404,5 +416,160 @@ theorem norm_triOp_le_improved_of_openTridisk {T₁ T₂ T₃ : E →L[ℂ] E} (
     ((sup_openTridisk_le_iff_closedTridisk c n S).1 hS)
 
 end Improved
+
+/-! ## Homogeneous elements of `ℂ[z₁, z₂, z₃]` -/
+
+section Homogeneous
+
+open MvPolynomial TridiskHilbertBridge
+open scoped IsMulCommutative
+
+/-- The exponent vector `(k₁, k₂, n - k₁ - k₂)`. -/
+noncomputable def triExp (n k₁ k₂ : ℕ) : Fin 3 →₀ ℕ :=
+  Finsupp.equivFunOnFinite.symm ![k₁, k₂, n - k₁ - k₂]
+
+theorem triExp_apply (n k₁ k₂ : ℕ) :
+    triExp n k₁ k₂ 0 = k₁ ∧ triExp n k₁ k₂ 1 = k₂ ∧ triExp n k₁ k₂ 2 = n - k₁ - k₂ := by
+  simp [triExp]
+
+/-- The coefficient table of a form `p` of degree `n`: `c k₁ k₂` is the coefficient of
+`z₁^{k₁} z₂^{k₂} z₃^{n-k₁-k₂}` if `k₁ + k₂ ≤ n`, and `0` otherwise. -/
+noncomputable def homCoeff (p : MvPolynomial (Fin 3) ℂ) (n k₁ k₂ : ℕ) : ℂ :=
+  if k₁ + k₂ ≤ n then p.coeff (triExp n k₁ k₂) else 0
+
+theorem homCoeff_eq_zero (p : MvPolynomial (Fin 3) ℂ) (n : ℕ) :
+    ∀ k₁ k₂, n < k₁ + k₂ → homCoeff p n k₁ k₂ = 0 := by
+  intro k₁ k₂ h
+  simp [homCoeff, show ¬ (k₁ + k₂ ≤ n) by omega]
+
+/-- A form of degree `n` in three variables, evaluated at a point of any commutative
+`ℂ`-algebra, is the sum over its coefficient table `homCoeff p n`. -/
+theorem aeval_eq_sum_of_isHomogeneous {R : Type*} [CommSemiring R] [Algebra ℂ R] (x : Fin 3 → R)
+    {p : MvPolynomial (Fin 3) ℂ} {n : ℕ} (hp : p.IsHomogeneous n) :
+    aeval x p = ∑ t ∈ range (n + 1) ×ˢ range (n + 1),
+      homCoeff p n t.1 t.2 • (x 0 ^ t.1 * x 1 ^ t.2 * x 2 ^ (n - t.1 - t.2)) := by
+  classical
+  set D := (range (n + 1) ×ˢ range (n + 1)).filter (fun t : ℕ × ℕ => t.1 + t.2 ≤ n) with hD
+  have hinj : Set.InjOn (fun t : ℕ × ℕ => triExp n t.1 t.2) D := by
+    intro a _ b _ hab
+    have h0 := congrArg (fun m : Fin 3 →₀ ℕ => m 0) hab
+    have h1 := congrArg (fun m : Fin 3 →₀ ℕ => m 1) hab
+    simp only [(triExp_apply _ _ _).1, (triExp_apply _ _ _).2.1] at h0 h1
+    exact Prod.ext h0 h1
+  have hR : ∑ t ∈ range (n + 1) ×ˢ range (n + 1),
+      homCoeff p n t.1 t.2 • (x 0 ^ t.1 * x 1 ^ t.2 * x 2 ^ (n - t.1 - t.2))
+      = ∑ t ∈ D, aeval x (monomial (triExp n t.1 t.2) (p.coeff (triExp n t.1 t.2))) := by
+    rw [hD, sum_filter]
+    refine sum_congr rfl (fun t _ => ?_)
+    split_ifs with h
+    · rw [aeval_monomial, Finsupp.prod_fintype _ _ (fun i => pow_zero _), Fin.prod_univ_three,
+        (triExp_apply _ _ _).1, (triExp_apply _ _ _).2.1, (triExp_apply _ _ _).2.2,
+        Algebra.smul_def]
+      simp only [homCoeff, h, ↓reduceIte]
+    · simp only [homCoeff, h, ↓reduceIte, zero_smul]
+  rw [hR, ← sum_image (g := fun t : ℕ × ℕ => triExp n t.1 t.2)
+    (f := fun m => aeval x (monomial m (p.coeff m))) hinj]
+  conv_lhs => rw [p.as_sum, map_sum]
+  refine sum_subset ?_ ?_
+  · intro m hm
+    have hsum : m 0 + m 1 + m 2 = n := by
+      have := hp (mem_support_iff.1 hm)
+      simp only [Finsupp.weight_apply, Pi.one_apply, smul_eq_mul, mul_one] at this
+      rwa [Finsupp.sum_fintype _ _ (fun _ => rfl), Fin.sum_univ_three] at this
+    rw [mem_image]
+    refine ⟨(m 0, m 1), ?_, ?_⟩
+    · simp only [hD, mem_filter, mem_product, mem_range]; omega
+    · ext i
+      fin_cases i <;> simp [triExp]
+      omega
+  · intro m _ hm
+    rw [notMem_support_iff.1 hm, monomial_zero, map_zero]
+
+/-- For a form `p` of degree `n`, `p(z) = triSum (homCoeff p n) n z₁ z₂ z₃`. -/
+theorem eval_eq_triSum_of_isHomogeneous {p : MvPolynomial (Fin 3) ℂ} {n : ℕ}
+    (hp : p.IsHomogeneous n) (z : Fin 3 → ℂ) :
+    eval z p = triSum (homCoeff p n) n (z 0) (z 1) (z 2) := by
+  have h := aeval_eq_sum_of_isHomogeneous z hp
+  rw [show eval z p = aeval z p from rfl, h, triSum]
+  refine sum_congr rfl (fun t _ => ?_)
+  rw [smul_eq_mul]; ring
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+
+omit [CompleteSpace E] in
+/-- For a form `p` of degree `n` and a commuting triple `T`,
+`commEval T p = triOp (homCoeff p n) n T₁ T₂ T₃`. -/
+theorem commEval_eq_triOp_of_isHomogeneous {T : Fin 3 → E →L[ℂ] E}
+    (hT : ∀ i j, Commute (T i) (T j)) {p : MvPolynomial (Fin 3) ℂ} {n : ℕ}
+    (hp : p.IsHomogeneous n) :
+    commEval T p = triOp (homCoeff p n) n (T 0) (T 1) (T 2) := by
+  have : IsMulCommutative (Algebra.adjoin ℂ (Set.range T)) :=
+    Algebra.isMulCommutative_adjoin ℂ (by rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ _; exact hT i j)
+  rw [commEval_eq hT, commEvalHom, AlgHom.comp_apply, aeval_eq_sum_of_isHomogeneous _ hp,
+    map_sum, triOp]
+  refine sum_congr rfl (fun t _ => ?_)
+  simp only [Subalgebra.coe_val, Subalgebra.coe_smul, Subalgebra.coe_mul, Subalgebra.coe_pow]
+
+/-- **The improved bound for elements of `ℂ[z₁, z₂, z₃]`.** For commuting contractions
+`T₀, T₁, T₂` on a complex Hilbert space and a form `p` of degree `n` with `|p| ≤ S` on the open
+tridisc `𝔻³`, `‖p(T)‖ ≤ tridiskConstantImproved · S`. -/
+theorem norm_commEval_le_improved_of_isHomogeneous {T : Fin 3 → E →L[ℂ] E}
+    (hT1 : ∀ i, ‖T i‖ ≤ 1) (hT : ∀ i j, Commute (T i) (T j)) {p : MvPolynomial (Fin 3) ℂ}
+    {n : ℕ} (hp : p.IsHomogeneous n) {S : ℝ}
+    (hS : ∀ z : Fin 3 → ℂ, (∀ i, ‖z i‖ < 1) → ‖eval z p‖ ≤ S) :
+    ‖commEval T p‖ ≤ tridiskConstantImproved * S := by
+  have hS' := (sup_openPolydisk_le_iff_closedPolydisk p S).1 hS
+  rw [commEval_eq_triOp_of_isHomogeneous hT hp]
+  refine norm_triOp_le_improved (hT1 0) (hT1 1) (hT1 2) (hT 0 1) (hT 0 2) (hT 1 2)
+    (homCoeff p n) (homCoeff_eq_zero p n) (fun w₁ w₂ w₃ h₁ h₂ h₃ => ?_)
+  have := hS' ![w₁, w₂, w₃] (fun i => by fin_cases i <;> simpa)
+  rw [eval_eq_triSum_of_isHomogeneous hp] at this
+  simpa using this
+
+/-- The same bound with the numerical constant `1211/100 = 12.11`. -/
+theorem norm_commEval_le_improved_numeric_of_isHomogeneous {T : Fin 3 → E →L[ℂ] E}
+    (hT1 : ∀ i, ‖T i‖ ≤ 1) (hT : ∀ i j, Commute (T i) (T j)) {p : MvPolynomial (Fin 3) ℂ}
+    {n : ℕ} (hp : p.IsHomogeneous n) {S : ℝ}
+    (hS : ∀ z : Fin 3 → ℂ, (∀ i, ‖z i‖ < 1) → ‖eval z p‖ ≤ S) :
+    ‖commEval T p‖ ≤ 1211 / 100 * S := by
+  have hS0 : 0 ≤ S := (norm_nonneg _).trans (hS 0 (fun i => by simp))
+  exact (norm_commEval_le_improved_of_isHomogeneous hT1 hT hp hS).trans
+    (mul_le_mul_of_nonneg_right tridiskConstantImproved_lt.le hS0)
+
+end Homogeneous
+
+/-! ## The Hilbert-space constant with the open polydisc -/
+
+section HilbertOpen
+
+open MvPolynomial TridiskHilbertBridge
+
+/-- The ratio set `TridiskHilbertBridge.vonNeumannRatiosHilbert d`, normalised by
+`sup_{𝔻̄^d} |p| ≤ 1`, coincides with the set normalised by `sup_{𝔻^d} |p| ≤ 1`. -/
+theorem vonNeumannRatiosHilbert_eq_openPolydisk (d : ℕ) :
+    vonNeumannRatiosHilbert d =
+      {r | ∃ (H : Type) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H)
+          (_ : CompleteSpace H) (T : Fin d → H →L[ℂ] H) (p : MvPolynomial (Fin d) ℂ),
+          (∀ i j, Commute (T i) (T j)) ∧ (∀ i, ‖T i‖ < 1) ∧
+          (∀ z : Fin d → ℂ, (∀ i, ‖z i‖ < 1) → ‖eval z p‖ ≤ 1) ∧ r = ‖commEval T p‖} := by
+  ext r
+  constructor
+  · rintro ⟨H, i₁, i₂, i₃, T, p, hc, hT, hp, rfl⟩
+    exact ⟨H, i₁, i₂, i₃, T, p, hc, hT, fun z hz => hp z fun i => (hz i).le, rfl⟩
+  · rintro ⟨H, i₁, i₂, i₃, T, p, hc, hT, hp, rfl⟩
+    exact ⟨H, i₁, i₂, i₃, T, p, hc, hT, (sup_openPolydisk_le_iff_closedPolydisk p 1).1 hp, rfl⟩
+
+/-- `vonNeumannConstantHilbert d` as the supremum over polynomials with `sup_{𝔻^d} |p| ≤ 1`. -/
+theorem vonNeumannConstantHilbert_eq_iSup_openPolydisk (d : ℕ) :
+    vonNeumannConstantHilbert d =
+      ⨆ r : {r | ∃ (H : Type) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H)
+          (_ : CompleteSpace H) (T : Fin d → H →L[ℂ] H) (p : MvPolynomial (Fin d) ℂ),
+          (∀ i j, Commute (T i) (T j)) ∧ (∀ i, ‖T i‖ < 1) ∧
+          (∀ z : Fin d → ℂ, (∀ i, ‖z i‖ < 1) → ‖eval z p‖ ≤ 1) ∧ r = ‖commEval T p‖},
+        ENNReal.ofReal (r : ℝ) := by
+  rw [← vonNeumannRatiosHilbert_eq_openPolydisk]
+  rfl
+
+end HilbertOpen
 
 end OperatorTheoryNotes.TridiskImprovedConstantAndBridge
