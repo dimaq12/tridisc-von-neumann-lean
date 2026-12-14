@@ -71,6 +71,7 @@ All 2746 entries depend at most on the standard axioms `propext`, `Classical.cho
 | `OperatorTheoryNotes/` | Lean 4 library, 50 modules (namespace `OperatorTheoryNotes`); the certificate modules `TridiskDegree13Record` and `TridiskDegree16Record` are split into part files in subdirectories of the same name |
 | `OperatorTheoryNotes.lean` | root file importing all modules |
 | `AxiomAudit.lean` | `#print axioms` for every public declaration |
+| `scripts/` | Python scripts reproducing the numerical experiments of the paper (see `scripts/README.md`) |
 | `paper/tridisc_von_neumann.tex`, `.pdf` | the paper (with `tridisc_refs.bib`) |
 
 The modules are the minimal set closed under `import` containing the modules cited in the

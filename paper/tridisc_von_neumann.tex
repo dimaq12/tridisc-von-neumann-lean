@@ -106,7 +106,9 @@ As noted by Hartz \cite{Hartz2025vonNeumann}, the largest lower bound previously
 \begin{equation*}
   C(3,2) \ge \frac{1}{3} \sqrt{\frac{35 + 13 \sqrt{13}}{6}} \approx 1.2313,
 \end{equation*}
-obtained by Grinshpan, Kaliuzhnyi-Verbovetskyi, and Woerdeman \cite[Proposition~6.1]{Grinshpan2013Norm} via a deformation of Holbrook's four-dimensional example.
+obtained by Grinshpan, Kaliuzhnyi-Verbovetskyi, and Woerdeman \cite[Proposition~6.1 and the remark following it]{Grinshpan2013Norm} via a deformation of Holbrook's four-dimensional example.
+For comparison, the Kaijser--Varopoulos example gives the ratio $3\sqrt3/5 \approx 1.0392$ for a quadratic polynomial on $\CC^5$, and Holbrook's example gives $6/5 = 1.2$ on $\CC^4$ \cite{Holbrook2001Schur}; both values are recorded in \cite[Examples~9.1 and~9.3]{Hartz2026SchurAgler}.
+For the cubic polynomial $p = z_1z_2z_3 - z_1^3 - z_2^3 - z_3^3$ in the example of Crabb and Davie on $\CC^8$ one has $\|p(T)\| \ge 4$ \cite[Example~9.2]{Hartz2026SchurAgler}, and $|p(1,1,e^{2\pi i/3})| = \sqrt{13}$; a floating-point grid search indicates that this is the maximum of $|p|$ on $\TT^3$, which would give the ratio at least $4/\sqrt{13} \approx 1.1094$. This value is our own (uncertified) evaluation and is not stated in \cite{Crabb1975vonNeumann}.
 Our first main result improves the lower bound for $C(3)$ by moving to higher-degree homogeneous polynomials.
 
 \begin{theorem}
@@ -128,6 +130,8 @@ Because $C(d)$ is supermultiplicative under tensoring operators and multiplying 
   \label{cor:tensor}
   For every $m \in \NN$, $C(3m) \ge (6973/5000)^m$.
 \end{corollary}
+
+Exponential growth of $C(d)$ as $d \to \infty$ is not new: it follows from Dixon's construction \cite{Dixon1976degree}, as observed by Hartz and Wang \cite[Remark~9.5]{Hartz2026SchurAgler}, who deduce $C(d) \gtrsim 2^{d/(2k)}$ for a suitable large integer $k$. Corollary~\ref{cor:tensor} only supplies an explicit base, $(6973/5000)^{1/3} \approx 1.117$ per variable, which is of interest for small $d$.
 
 Let us briefly describe the algebraic structure behind the operators in Theorem~\ref{thm:main_lower}.
 In the degree-$16$ witness, $\CC^{51}$ decomposes into an orthogonal direct sum of $17$ graded levels indexed by $k = 0,\ldots,16$,
@@ -347,8 +351,9 @@ Condition (c) of Proposition~\ref{prop:graded_model} then becomes the system of 
 Since $A_0$ and $A_n$ are one-dimensional, $G_0$ and $G_n$ are positive scalars, and for a fixed functional $\tau$ maximizing the factor $\|\varepsilon\|^2/\|[1]\|^2 = G_n / G_0$ subject to \eqref{eqn:lmi} is a semidefinite program.
 In the terminology of Hartz and Wang \cite[Lemma~3.4]{Hartz2026SchurAgler}, this optimization problem restricts their graded operator cone for homogeneous polynomials
 to cyclic quotients whose degree-$n$ piece has dimension one.
-Notably, the classical counterexamples of Kaijser--Varopoulos, Holbrook, and Crabb--Davie all belong to this Gorenstein class, with Hilbert functions
-$(1,3,1)$, $(1,2,1)$, and $(1,3,3,1)$, respectively; compare \cite[Section~9]{Hartz2026SchurAgler}.
+The classical counterexamples of Kaijser--Varopoulos, Holbrook, and Crabb--Davie can be read in the same way: the graded layers of the explicit matrices in \cite[Section~9]{Hartz2026SchurAgler} have dimensions
+$(1,3,1)$, $(1,2,1)$, and $(1,3,3,1)$, respectively, with one-dimensional top layer.
+Hartz and Wang do not use the language of Gorenstein algebras, and this reading of their examples is ours; they do observe that the $L$ operator of the Kaijser--Varopoulos example is a compression of the $L$ operator of the Crabb--Davie example \cite[Example~9.2]{Hartz2026SchurAgler}.
 
 For a generic functional $\tau$ on $P_n$, the intermediate dimensions $\dim A_k$ grow quadratically with $\min(k, n-k)$, so the matrices in \eqref{eqn:lmi} quickly become large as $n$ increases.
 To obtain models of small, uniform width at higher degrees, we specialize to functionals of low Waring rank.
@@ -580,14 +585,27 @@ $C(3m, 16m) \ge (6973/5000)^m$; this homogeneous refinement is not included in o
 
 \subsection{Other degrees}
 The exact certification method described above has also been carried out in several smaller degrees; Table~\ref{tab:lean_degrees} collects all lower bounds formally verified in Lean~4.
-For $n=2$ we include the algebraic bound of Grinshpan, Kaliuzhnyi-Verbovetskyi, and Woerdeman \cite[Proposition~6.1]{Grinshpan2013Norm}, whose proof via a one-parameter deformation of Holbrook's $\CC^4$ example we have likewise formalized.
-Notice that for $n = 5$ the certified witness uses a model of intermediate width $5$ with Hilbert function $(1,3,5,5,3,1)$ rather than a Waring-rank-three model, whereas for $n \ge 6$ all certified witnesses come from Waring rank three.
+For $n=2$ we include the algebraic bound of Grinshpan, Kaliuzhnyi-Verbovetskyi, and Woerdeman \cite[Proposition~6.1 and the remark following it]{Grinshpan2013Norm}, whose proof via a one-parameter deformation of Holbrook's $\CC^4$ example we have likewise formalized.
+Notice that for $n = 5$ the certified witness uses a model of intermediate width $5$ with Hilbert function $(1,3,5,5,3,1)$ rather than a Waring-rank-three model, whereas for $n \ge 6$ all certified witnesses come from Waring rank three. The width-five model does not do better than Waring rank three: its certified value $1.2866$ lies below the floating-point rank-three value $1.2994$ in Table~\ref{tab:numerical}, so it gives no evidence against the sufficiency of width three (Problem~\ref{prob:waring}(b)); it was certified simply because it was found first.
 
 To indicate how the achievable ratios appear to grow with the degree, Table~\ref{tab:numerical} reports the largest von Neumann ratios found numerically for Waring-rank-three models (Proposition~\ref{prop:waring3}) across degrees $2 \le n \le 16$.
 We emphasize that the entries of Table~\ref{tab:numerical} are floating-point evaluations of explicit numerical models rather than rigorously certified theorems.
-At $n = 2$, the rank-three numerical search reproduces the bound of \cite[Proposition~6.1]{Grinshpan2013Norm} to four decimal places.
+At $n = 2$, the rank-three numerical search comes within $6 \cdot 10^{-5}$ of the value of \cite[Proposition~6.1 and the remark following it]{Grinshpan2013Norm} ($1.23127$ against $1.23132$).
 The slight dip at $n = 14$ compared with $n = 13$ reflects the smaller optimization budget expended on the degrees $n \ge 13$.
-We also ran local searches over functionals of Waring rank four at degrees $n = 7$ and $n = 8$, obtaining numerical ratios of $1.33191$ and $1.34459$, respectively; these exceed the rank-three values in Table~\ref{tab:numerical} by less than $10^{-4}$, and we do not know whether they reflect a genuine gap between Waring ranks three and four or incomplete convergence of the rank-three search.
+We also ran local searches over functionals of Waring rank four. At $n = 7$ and $n = 8$ they gave $1.33191$ and $1.34459$, against $1.33182$ and $1.34451$ for rank three, a difference of about $9 \cdot 10^{-5}$ in both degrees; these rank-four values were computed on the point model, namely the quotient of $\CC[z_1,z_2,z_3]$ by the ideal $I$ generated by $\ker\tau \subset P_n$, all forms of degree greater than $n$, and the forms of degree less than $n$ vanishing at the four nodes. Since $I \subseteq \Ann(\tau)$ and both are graded, compressing a contractive graded model of $\CC[z]/I$ to the orthogonal complement of $\Ann(\tau)/I$ (a co-invariant subspace containing the degree-$0$ and degree-$n$ layers) gives a contractive model of $A_\tau$ with the same value of $\|p(T)[1]\|$; thus the Gorenstein value is at least as large, and numerically we found the same value up to $10^{-6}$.
+In degrees $3 \le n \le 6$ we compared ranks three and four on the Gorenstein models $A_\tau$ themselves, with layer dimensions $(1,3,3,1)$, $(1,3,4,3,1)$, $(1,3,4,4,3,1)$, $(1,3,4,4,4,3,1)$ in rank four, using five to eight starting points per rank and degree and conic solver tolerance $10^{-11}$. The best values found were
+\begin{center}
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    $n$ & $3$ & $4$ & $5$ & $6$ \\
+    \midrule
+    rank three & $1.25419$ & $1.27957$ & $1.29938$ & $1.31701$ \\
+    rank four & $1.25458$ & $1.27962$ & $1.29944$ & $1.31699$ \\
+    difference & $3.9 \cdot 10^{-4}$ & $4.4 \cdot 10^{-5}$ & $5.3 \cdot 10^{-5}$ & $-1.3 \cdot 10^{-5}$ \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+(floating point, not certified; the script is in the repository). In degrees $4$ to $8$ the differences are of the same size as the changes produced by further polishing of a single run, and we cannot distinguish them from incomplete convergence. At $n = 3$, where every functional with Hilbert function $(1,3,3,1)$ is admissible and the forms of border rank at most three form a hypersurface, the best rank-four functional found lies at relative distance about $2 \cdot 10^{-3}$ from the functionals of rank three and improves on the best rank-three value by $3.9 \cdot 10^{-4}$. This suggests, without proving it, that the best rank-three model found for $n = 3$ is not a local maximum in the full family of Gorenstein models with Hilbert function $(1,3,3,1)$, and that already $C_{\mathrm{War}}(3;3,4) > C_{\mathrm{War}}(3;3,3)$ may hold. Our rank-three searches only cover functionals of rank exactly three with linearly independent nodes, not all limits of such functionals, and a proof would in any case require an upper bound for $C_{\mathrm{War}}(3;3,3)$, which lower-bound certificates cannot provide.
 
 \begin{table}[ht]
   \centering
@@ -966,8 +984,10 @@ Recall that for a nonzero ternary form $F$ of degree $n$ (or equivalently, a non
 \begin{remark}
   Numerical searches over Waring-rank-two models give $C_{\mathrm{War}}(3;2,2) \ge 1.2313$, $C_{\mathrm{War}}(3;3,2) \ge 1.2468$, and $C_{\mathrm{War}}(3;4,2) \ge 1.2493$, realized by explicit commuting contractions on $\CC^{2n}$.
   Thus border rank two already breaks von Neumann's inequality nontrivially, even though the linear span of $T_1,T_2,T_3$ is at most two-dimensional on such models: the point is that the tridisc $\DD^3$, unlike the Euclidean ball, is not invariant under unitary changes of coordinates.
-  On the other hand, the floating-point Waring-rank-three model behind Theorem~\ref{thm:main_lower} gives $C_{\mathrm{War}}(3;16,3) \ge 1.3950$ numerically (Table~\ref{tab:numerical}); the certified witness is a Gaussian-rational rounding of this model, and its Waring-rank-three structure is not part of the certificate. Table~\ref{tab:numerical} together with the rank-four computations at $n = 7, 8$ reported in Section~\ref{sec:certificates} represents the currently available numerical evidence toward part (b).
+  On the other hand, the floating-point Waring-rank-three model behind Theorem~\ref{thm:main_lower} gives $C_{\mathrm{War}}(3;16,3) \ge 1.3950$ numerically (Table~\ref{tab:numerical}); the certified witness is a Gaussian-rational rounding of this model, and its Waring-rank-three structure is not part of the certificate. Table~\ref{tab:numerical} together with the rank-four computations reported in Section~\ref{sec:certificates} represents the currently available numerical evidence toward part (b).
 \end{remark}
+
+Problem~\ref{prob:waring}(b) is related to, but different from, a question raised by Knese \cite{Knese2025Testing}: whether, for a polynomial of fixed degree, the inequality $\|p(T)\| \le 1$ needs to be tested only on jointly nilpotent tuples of bounded matrix size. Knese leaves this open, and records an observation of Hartz that for the one-variable polynomial $p(z) = (1+z)/2$ nilpotent matrices of all sizes are needed to determine its Agler norm \cite[Remark~1.6]{Knese2025Testing}. Problem~\ref{prob:waring}(b) concerns instead the width of the graded layers of the model (equivalently, the border rank of the dual generator) for homogeneous polynomials in three variables; we are not aware of earlier work on this question.
 
 \begin{problem}[Homogeneous versus inhomogeneous Schur--Agler ratios on $\DD^3$]
   \label{prob:inhom}
