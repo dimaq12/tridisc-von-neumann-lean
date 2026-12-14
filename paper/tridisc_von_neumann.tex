@@ -190,6 +190,8 @@ Theorems~\ref{thm:main_lower}, \ref{thm:upper}, and \ref{thm:square_zero}, Corol
 Propositions~\ref{prop:hilbert} and \ref{prop:log} have been formalized in Lean~4 \cite{deMouraUllrich2021Lean4} on top of
 Mathlib \cite{Mathlib2020}; the formalization includes a complete proof of And\^o's inequality for pairs of commuting contractions on Hilbert spaces of arbitrary dimension.
 Appendix~\ref{app:lean} records the corresponding Lean declarations.
+The upper-bound declarations (And\^o's inequality, Theorems~\ref{thm:upper} and~\ref{thm:square_zero}, and Proposition~\ref{prop:log}) are stated for polynomials given by finite coefficient tables, under a hypothesis bounding $|p|$ on the closed polydisc $\overline{\DD}^d$ (respectively, $|q|$ on the closed disc $\overline{\DD}$); for polynomials this supremum coincides with the supremum over the open polydisc used in the text, by continuity.
+The Hilbert-space form of the constant $C(d)$ is formalized with Hilbert spaces in Lean's lowest universe; this loses no generality, because for commuting strict contractions $T$, a polynomial $p$ and a vector $x$, the closed linear span of the vectors $W x$, with $W$ ranging over the countably many finite words in $T_1,T_1^*,\ldots,T_d,T_d^*$, is a separable reducing subspace on which $\|p(T)x\|$ is computed, and every separable Hilbert space is isometrically isomorphic to $\CC^N$ or $\ell^2$ (this standard reduction is not itself part of the formalization).
 All numerical values reported in the paper that are not covered by the formalization are explicitly labeled as uncertified floating-point computations.
 The Lean source files are available at \url{https://github.com/dimaq12/tridisc-von-neumann-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173364}), building on the companion operator-theory library at \url{https://github.com/dimaq12/operator-theory-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173375}).
 
@@ -229,11 +231,12 @@ To connect our finite-dimensional matrix witnesses directly with the constant $C
 \begin{proposition}
   \label{prop:hilbert}
   Let $T = (T_1,\ldots,T_d)$ be commuting contractions on $\CC^N$ (equipped with the Euclidean norm) and let $p \in \CC[z_1,\ldots,z_d]$.
-  Then $\|p(T)\| \le C(d) \|p\|_\infty$, where $C(d)$ is defined, as in \cite{Hartz2026SchurAgler}, as the supremum of $\|p(S)\|/\|p\|_\infty$ over
-  commuting $d$-tuples $S$ of strict contractions on complex Hilbert spaces.
+  Then $\|p(T)\| \le C(d) \|p\|_\infty$, where $C(d) \in [1,\infty]$ is defined, as in \cite{Hartz2026SchurAgler}, as the supremum of $\|p(S)\|/\|p\|_\infty$ over
+  nonzero polynomials $p$ and commuting $d$-tuples $S$ of strict contractions on complex Hilbert spaces.
 \end{proposition}
 
 \begin{proof}
+  If $p = 0$, both sides vanish, so we may assume $p \neq 0$; then $\|p\|_\infty > 0$, the right-hand side is a well-defined element of $(0,\infty]$, and there is nothing to prove when $C(d) = \infty$. Assume therefore that $C(d) < \infty$.
   For every $c \in (0,1)$, the rescaled tuple $cT = (cT_1,\ldots,cT_d)$ consists of commuting strict contractions on $\CC^N$, and therefore $\|p(cT)\| \le C(d)\|p\|_\infty$.
   Since $c \mapsto p(cT)$ is a polynomial in $c$ with matrix coefficients, it is continuous in operator norm, and letting $c \to 1^-$ yields $\|p(T)\| \le C(d)\|p\|_\infty$.
 \end{proof}
@@ -885,18 +888,24 @@ For completeness, we also record an explicit version of Hartz's logarithmic esti
   \end{equation*}
 \end{proof}
 
+The formalization of Proposition~\ref{prop:log} states the final bound $\|p(T)\| \le (\frac43 + \frac13\log B)\|p\|_\infty$ directly, for coefficient tables of degree at most $B$ in each variable (Appendix~\ref{app:lean}).
 Using Stirling's approximation for $c_l$, Hartz's Theorem~2.8 \cite{Hartz2025vonNeumann} gives the asymptotically sharper estimate $K(0,n) \le 2 + \frac{1}{\pi} \log(n+1)$ (with leading coefficient $1/\pi \approx 0.3183$ in place of $1/3$); that Stirling bound is not part of our formalization.
 
 \section{Open problems}
 \label{sec:open}
 
 The Gorenstein models of Section~\ref{sec:models}, the numerical experiments of Section~\ref{sec:certificates}, and the composition rigidity of Section~\ref{sec:square_zero} naturally suggest two problems on the structure of von Neumann's inequality on $\DD^3$.
-Recall that for a ternary form $F$ of degree $n$ (or equivalently, a linear functional $\tau$ on $P_n$), the border rank $\underline{\mathrm R}(F)$ is the smallest integer $r$ such that $F$ lies in the closure of the set of forms of Waring rank at most $r$.
+For a nonzero ternary form $F \in P_n \setminus \{0\}$ we use Macaulay's differential apolarity: writing $\partial_i = \partial/\partial z_i$, the annihilator of $F$ is
+\begin{equation*}
+  \Ann(F) = \{ q \in \CC[z_1,z_2,z_3] : q(\partial_1,\partial_2,\partial_3) F = 0 \}.
+\end{equation*}
+Since $q(\partial)F = \sum_k q_k(\partial)F$ with $q_k(\partial)F \in P_{n-k}$ for the homogeneous components $q_k \in P_k$ of $q$, the ideal $\Ann(F)$ is homogeneous, and it coincides with the ideal $\Ann(\tau_F)$ of Section~\ref{sec:models} for the functional $\tau_F(f) = f(\partial)F$ on $P_n$: for $f \in P_k$ with $k \le n$ we have $\tau_F(fg) = g(\partial)\big(f(\partial)F\big)$ for all $g \in P_{n-k}$, and the apolarity pairing $(g,h) \mapsto g(\partial)h$ on $P_{n-k}$ is nondegenerate. The map $F \mapsto \tau_F$ is a linear isomorphism of $P_n$ onto its dual, under which the point evaluation $f \mapsto f(\xi)$ corresponds to the power $(\xi_1 z_1 + \xi_2 z_2 + \xi_3 z_3)^n/n!$; thus Waring decompositions of $\tau$ as in Section~\ref{sec:models} and of $F$ correspond to one another, and we write $A_F = \CC[z_1,z_2,z_3]/\Ann(F)$.
+Recall that for a nonzero ternary form $F$ of degree $n$ (or equivalently, a nonzero linear functional $\tau$ on $P_n$), the border rank $\underline{\mathrm R}(F)$ is the smallest integer $r$ such that $F$ lies in the closure of the set of forms of Waring rank at most $r$.
 
 \begin{problem}[Waring-rank stratification of the tridisc constant]
   \label{prob:waring}
   For integers $n, r \ge 1$, let $C_{\mathrm{War}}(3;n,r)$ denote the supremum of $\|p(T)\|/\|p\|_{\infty}$ taken over all nonzero
-  homogeneous polynomials $p \in P_n$, all ternary forms $F$ of degree $n$ with border rank $\underline{\mathrm R}(F) \le r$,
+  homogeneous polynomials $p \in P_n$, all nonzero ternary forms $F \in P_n$ with border rank $\underline{\mathrm R}(F) \le r$,
   and all inner products on the apolar algebra $A_F = \CC[z_1,z_2,z_3]/\Ann(F)$ for which multiplication by each coordinate $z_i$ is a contraction.
   Trivially $C_{\mathrm{War}}(3;n,1) = 1$, and $C_{\mathrm{War}}(3;n,r) \le C(3,n) \le 21.38$ by Theorem~\ref{thm:upper}.
   \begin{enumerate}[label=(\alph*)]
@@ -920,9 +929,13 @@ Recall that for a ternary form $F$ of degree $n$ (or equivalently, a linear func
   (and $C(3,\le N) \le \frac43 + \frac13 \log N$ by Proposition~\ref{prop:log}), and that $\sup_n C(3,n) \le 21.38$ by Theorem~\ref{thm:upper}.
   \begin{enumerate}[label=(\alph*)]
     \item (Local rigidity) Let $p \in P_N$ be an extremal homogeneous polynomial of degree $N \ge 2$ satisfying $\|p\|_\infty = 1$ and $\|p\|_{\SA} = C(3,N)$,
-      and let $\Pi \subset \TT^3$ denote its peak set. Show that for every polynomial $q$ with
+      and let $\Pi \subset \TT^3$ denote its peak set. Determine whether, for every polynomial $q \in \bigoplus_{k=0}^{N-1} P_k$ of lower degree $\deg q \le N-1$ with
       $c(q) := \max_{\Pi} \Re(\overline{p}\, q) > 0$, the perturbed ratio $\|p + \varepsilon q\|_{\SA}/\|p + \varepsilon q\|_\infty$ is strictly
       smaller than $C(3,N)$ for all sufficiently small $\varepsilon > 0$, and analyze the tangential directions satisfying $q|_{\Pi} = 0$.
+      The degree restriction is essential: for $q = e^{i\theta} p$ the ratio is unchanged for every small $\varepsilon > 0$.
+      On a graded model $T$ of top degree $N$ as in Proposition~\ref{prop:graded_model}, lower-degree terms do not contribute to first order:
+      $q(T)[1] \in \bigoplus_{k<N} A_k$ is orthogonal to $p(T)[1] \in A_N$, so $\|(p + \varepsilon q)(T)[1]\|^2 = \|p(T)[1]\|^2 + \varepsilon^2 \|q(T)[1]\|^2$.
+      Whether an analogous first-order vanishing holds for extremal tuples that are not graded is open.
     \item (Global comparison) Is $C(3,\le N) = \max_{n \le N} C(3,n)$ for every $N \ge 1$? An affirmative answer for all $N$ would imply $C(3) \le 21.38$.
       Even the quadratic case $N = 2$ appears to be open.
   \end{enumerate}
@@ -941,6 +954,12 @@ In the formalization, \lean{PolydiskSchurAglerAndHolbrook.vonNeumannConstant}~$d
 polynomials with $\|p\|_\infty \le 1$, and vectors with $\|x\| \le 1$, whereas \lean{TridiskHilbertBridge.vonNeumannConstantHilbert}~$d$ formalizes the constant $C(d)$ of
 \cite{Hartz2026SchurAgler}, defined via commuting tuples of strict contractions on arbitrary complex Hilbert spaces.
 The degree-restricted constant $C(3,n)$ is not introduced as a standalone definition in Lean; the stated bounds for $C(3,13)$ and $C(3,16)$ (and for the degrees in Table~\ref{tab:lean_degrees}) follow because homogeneity of each witness polynomial is verified directly as part of its certificate.
+\begingroup\sloppy
+The lower bounds of Theorem~\ref{thm:main_lower}, Corollary~\ref{cor:tensor} and Table~\ref{tab:lean_degrees} are stated for \lean{PolydiskSchurAglerAndHolbrook.vonNeumannConstant}; the degree-$16$ bound is in addition stated for \lean{TridiskHilbertBridge.vonNeumannConstantHilbert}, and Proposition~\ref{prop:hilbert} (\lean{TridiskHilbertBridge.vonNeumannConstant_le_vonNeumannConstantHilbert}) transfers every lower bound to the Hilbert-space constant. The latter quantifies over complete complex inner product spaces in Lean's lowest universe, which suffices by the separable reduction described in the introduction.
+The upper-bound declarations \lean{AndoDilationTheorem.andoPair}, \lean{AndoDilationTheorem.norm_triOp_le}, \lean{AndoDilationTheorem.norm_triOp_le_numeric}, \lean{SquareZeroSchwarzPick.norm_aeval_le_of_sq_eq_zero} and \lean{TridiskHilbertBridge.norm_polyOp_le_log_of_contractions} take a polynomial as a finite table of coefficients and assume a bound for its modulus on the closed polydisc $\overline{\DD}^d$ (on $\overline{\DD}$ for the square-zero theorem), which for polynomials equals the supremum over $\DD^d$.
+The exact constant $22951233041/2^{30}$ of Theorem~\ref{thm:upper} is obtained from \lean{AndoDilationTheorem.norm_triOp_le}, whose constant is identified by \lean{TridiskHomogeneousVonNeumann.tridiskConstant_eq}, and the numerical form with $21.38$ is \lean{AndoDilationTheorem.norm_triOp_le_numeric}; the bound $\frac43 + \frac13\log B$ of Proposition~\ref{prop:log} is \lean{TridiskHilbertBridge.norm_polyOp_le_log_of_contractions}.
+The four intermediate certificates for $n = 4, 5, 6, 8$ in Table~\ref{tab:lean_degrees} (modules \texttt{TridiskQuarticRecord}, \texttt{TridiskQuinticRecord}, \texttt{TridiskSexticRecord} and \texttt{TridiskOcticRecord}) belong to the full library \texttt{operator-theory-lean} and are omitted from the lightweight repository \texttt{tridisc-von-neumann-lean}, since their kernel checks need considerably more memory.
+\par\endgroup
 
 {\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.70\textwidth}@{}}
@@ -979,12 +998,12 @@ The degree-restricted constant $C(3,n)$ is not introduced as a standalone defini
   Cor.~\ref{cor:band_step} & \lean{TridiskHomogeneousVonNeumann.norm_triOp_band_fst} \\
   Lemma~\ref{lem:dlvp} & \lean{TridiskHomogeneousVonNeumann.norm_dlvp_multiplier_le} \\
   Thm.~\ref{thm:upper} (with And\^o as hypothesis) & \lean{TridiskHomogeneousVonNeumann.norm_triOp_le_of_ando} \\
-  Thm.~\ref{thm:upper} & \lean{AndoDilationTheorem.norm_triOp_le} \\
-  & \lean{AndoDilationTheorem.norm_triOp_le_numeric} \\
+  Thm.~\ref{thm:upper}, constant $22951233041/2^{30}$ & \lean{AndoDilationTheorem.norm_triOp_le} \\
   & \lean{TridiskHomogeneousVonNeumann.tridiskConstant_eq} \\
+  Thm.~\ref{thm:upper}, constant $21.38$ & \lean{AndoDilationTheorem.norm_triOp_le_numeric} \\
   & \lean{TridiskHomogeneousVonNeumann.tridiskConstant_lt} \\
   And\^o's inequality & \lean{AndoDilationTheorem.andoPair} \\
-  Prop.~\ref{prop:log} & \lean{TridiskHilbertBridge.norm_polyOp_le_log_of_contractions} \\
+  Prop.~\ref{prop:log}, bound $\frac43 + \frac13\log B$ & \lean{TridiskHilbertBridge.norm_polyOp_le_log_of_contractions} \\
 \end{longtable}
 }
 

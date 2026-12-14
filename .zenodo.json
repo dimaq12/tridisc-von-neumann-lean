@@ -21,7 +21,7 @@
     "Lean 4",
     "Mathlib"
   ],
-  "description": "Paper and Lean 4 formalisation. Using commuting nilpotent contractions on graded Gorenstein models, we prove the lower bound C(3) >= 6973/5000 = 1.3946 for the von Neumann constant of the tridisc, also for the Hilbert-space definition with strict contractions, together with a uniform upper bound sup_n C(3,n) < 21.38 for homogeneous polynomials and a norm bound for polynomials of square-zero operators. The certified bounds are proved in Lean (48 modules, 2704 audited declarations); the paper states which further estimates are proved only on paper or are numerical. The Lean 4 sources build with Mathlib v4.36.0; an axiom audit (AxiomAudit.lean) checks that every audited declaration depends at most on the standard axioms propext, Classical.choice and Quot.sound, with no sorry and no native_decide.",
+  "description": "Paper and Lean 4 formalisation. Using commuting nilpotent contractions on graded Gorenstein models, we prove the lower bound C(3) >= 6973/5000 = 1.3946 for the von Neumann constant of the tridisc, also for the Hilbert-space definition with strict contractions, together with a uniform upper bound sup_n C(3,n) < 21.38 for homogeneous polynomials and a norm bound for polynomials of square-zero operators. The certified bounds are proved in Lean (48 modules); the paper states which further estimates are proved only on paper or are numerical. The Lean 4 sources build with Mathlib v4.36.0; an axiom audit (AxiomAudit.lean) checks that every audited declaration depends at most on the standard axioms propext, Classical.choice and Quot.sound, with no sorry and no native_decide.",
   "related_identifiers": [
     {
       "identifier": "https://github.com/dimaq12/tridisc-von-neumann-lean",

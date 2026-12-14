@@ -6,8 +6,9 @@ import OperatorTheoryNotes.TridiskDegree13Record.Checks
 This file proves `C(3) = vonNeumannConstant 3 ≥ 13837/10000 = 1.3837`
 (`vonNeumannConstant_three_ge_deg13_sharp_bound`), improving the bound `13443/10000` of
 `TridiskOcticRecord` (`octic_bound_lt_deg13_bound`), and the tensor-power consequence
-`C(3m) ≥ (13837/10000)^m` (`deg13_sharp_bound_pow_le_vonNeumannConstant`).  This is the largest lower
-bound for `C(3)` we are aware of.
+`C(3m) ≥ (13837/10000)^m` (`deg13_sharp_bound_pow_le_vonNeumannConstant`).  This bound is
+superseded by `C(3) ≥ 6973/5000` in degree 16
+(`TridiskDegree16Record.vonNeumannConstant_three_ge_deg16_bound`).
 
 The certificate `cert` (`TridiskDegree13Record.Data`) is checked with the integer verifier of
 `GaussianIntTridiskCertificate`:
