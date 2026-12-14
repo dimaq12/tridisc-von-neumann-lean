@@ -1,5 +1,9 @@
 # Lower bounds for the tridisc von Neumann constant
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25173364.svg)](https://doi.org/10.5281/zenodo.25173364)
+
+Author: Dmitry Serikov (dmitry.serikoff@gmail.com) · Repository: https://github.com/dimaq12/tridisc-von-neumann-lean · Zenodo DOI: [10.5281/zenodo.25173364](https://doi.org/10.5281/zenodo.25173364) (all versions: [10.5281/zenodo.25173363](https://doi.org/10.5281/zenodo.25173363))
+
 Lean 4 formalisation accompanying the paper
 [*Lower bounds for the tridisc von Neumann constant via graded Gorenstein models*](paper/tridisc_von_neumann.pdf).
 
