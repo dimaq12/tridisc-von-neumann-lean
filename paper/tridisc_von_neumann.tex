@@ -124,7 +124,7 @@ Our first main result improves the lower bound for $C(3)$ by moving to higher-de
   $\|p(T)\| \ge \frac{13837}{10000} \|p\|_\infty$, so that $C(3,13) \ge 1.3837$.
 \end{theorem}
 
-We note that Theorem~\ref{thm:main_lower} has no bearing on the quadratic constant $C(3,2)$, where $1.2313$ remains the best known lower bound; the gain comes entirely from higher degrees.
+We note that Theorem~\ref{thm:main_lower} has no bearing on the quadratic constant $C(3,2)$, where $1.2313$ remains, to our knowledge, the best lower bound with a published proof (Gupta and Ray \cite[Remark~3.6]{GuptaRay2018} report an unpublished value $1.2323$ of Holbrook and Schoch; our floating-point evaluation of the polynomial described there gives $1.2313$); the gain comes entirely from higher degrees.
 Because $C(d)$ is supermultiplicative under tensoring operators and multiplying polynomials in disjoint sets of variables, Theorem~\ref{thm:main_lower} immediately yields the following lower bound for $C(3m)$.
 
 \begin{corollary}
@@ -144,7 +144,7 @@ In Macaulay's duality theory, such quotients are graded Artinian Gorenstein alge
 Because every intermediate graded component has dimension three regardless of $n$, contractivity of each $T_i$ reduces to a chain of $3 \times 3$ matrix inequalities.
 
 This construction draws on two recent developments in the study of the Schur--Agler norm.
-First, Knese \cite{Knese2025Testing} showed that von Neumann's inequality can always be tested on jointly nilpotent tuples of matrices.
+First, Knese \cite[Theorem~1.1]{Knese2025Testing} gave an elementary proof that von Neumann's inequality can be tested on jointly nilpotent tuples of matrices, a fact he attributes to B.~Cole and describes as folklore.
 Second, Hartz and Wang \cite[Lemma~3.4]{Hartz2026SchurAgler} gave a convex characterization of the Schur--Agler norm of a homogeneous polynomial
 in terms of a finite-dimensional cone of graded positive operators on Hardy space, used semidefinite programming to compute Schur--Agler norms numerically,
 and unified the classical counterexamples within their operator-cone framework \cite[Sections~6, 8, and 9]{Hartz2026SchurAgler}.
@@ -169,8 +169,8 @@ To state it, let $c_l = 4^{-l}\binom{2l}{l}$ denote the $l$-th Taylor coefficien
   \end{equation*}
 \end{theorem}
 
-The proof follows Hartz's variable-by-variable strategy \cite{Hartz2025vonNeumann}, but refines both the de la Vall\'ee-Poussin frequency splitting
-and the $H^2$-factorization used in the band-limited operator-coefficient estimate; see Section~\ref{sec:upper}.
+The proof follows Hartz's variable-by-variable strategy \cite{Hartz2025vonNeumann}, but refines the de la Vall\'ee-Poussin frequency splitting
+and uses on each band the $H^2$-factorization from the proof of \cite[Theorem~2.8]{Hartz2025vonNeumann}; see Section~\ref{sec:upper}.
 The constant in Theorem~\ref{thm:upper} is simply the uniform bound we obtain from this method with one explicit choice of parameters; a symmetric choice of the cut-offs gives the larger value $9K_9 + 4K_3 = 22951233041/2^{30} < 21.38$ (Remark~\ref{rem:symmetric}).
 We make no claim of optimality, and we do not know the true value of $\sup_n C(3,n)$.
 It should be emphasized that for any fixed degree $n$ of moderate size, a smaller upper bound is already available from Hartz's logarithmic estimate for general polynomials:
@@ -202,7 +202,7 @@ The upper-bound declarations (And\^o's inequality, Theorems~\ref{thm:upper} and~
 This coincidence is itself part of the formalization, both for elements of the polynomial ring in $d$ variables and for the coefficient tables used in the upper bounds, and Theorem~\ref{thm:upper} is also stated in Lean with the hypothesis $\sup_{\DD^3}|p| \le S$ on the open tridisc, both for coefficient tables and for homogeneous elements of the polynomial ring $\CC[z_1,z_2,z_3]$ evaluated at a commuting triple.
 The Hilbert-space form of the constant $C(d)$ is formalized with Hilbert spaces in Lean's lowest universe; this loses no generality, because for commuting strict contractions $T$, a polynomial $p$ and a vector $x$, the closed linear span of the vectors $W x$, with $W$ ranging over the countably many finite words in $T_1,T_1^*,\ldots,T_d,T_d^*$, is a separable reducing subspace on which $\|p(T)x\|$ is computed, and every separable Hilbert space is isometrically isomorphic to $\CC^N$ or $\ell^2$ (this standard reduction is not itself part of the formalization).
 All numerical values reported in the paper that are not covered by the formalization are explicitly labeled as uncertified floating-point computations.
-The Lean source files are available at \url{https://github.com/dimaq12/tridisc-von-neumann-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173364}), building on the companion operator-theory library at \url{https://github.com/dimaq12/operator-theory-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173375}). The same text of this paper is distributed with both repositories; the four certificates for $n = 4, 5, 6, 8$ in Table~\ref{tab:lean_degrees} are contained only in \texttt{operator-theory-lean} (see Appendix~\ref{app:lean}).
+The Lean source files are available at \url{https://github.com/dimaq12/tridisc-von-neumann-lean} (archived at \url{https://doi.org/10.5281/zenodo.25173363}), building on the companion operator-theory library at \url{https://github.com/dimaq12/operator-theory-lean} (archived at \url{https://doi.org/10.5281/zenodo.24958342}). The same text of this paper is distributed with both repositories; the four certificates for $n = 4, 5, 6, 8$ in Table~\ref{tab:lean_degrees} are contained only in \texttt{operator-theory-lean} (see Appendix~\ref{app:lean}).
 
 \subsection*{Organization}
 The remainder of the paper is organized as follows.
@@ -600,13 +600,13 @@ In degrees $3 \le n \le 6$ we compared ranks three and four on the Gorenstein mo
     \toprule
     $n$ & $3$ & $4$ & $5$ & $6$ \\
     \midrule
-    rank three & $1.25419$ & $1.27957$ & $1.29938$ & $1.31701$ \\
-    rank four & $1.25458$ & $1.27962$ & $1.29944$ & $1.31699$ \\
-    difference & $3.9 \cdot 10^{-4}$ & $4.4 \cdot 10^{-5}$ & $5.3 \cdot 10^{-5}$ & $-1.3 \cdot 10^{-5}$ \\
+    rank three & $1.25788$ & $1.27957$ & $1.29938$ & $1.31701$ \\
+    rank four & $\ge1.25788$ & $1.27962$ & $1.29944$ & $1.31699$ \\
+    difference & --- & $4.4 \cdot 10^{-5}$ & $5.3 \cdot 10^{-5}$ & $-1.3 \cdot 10^{-5}$ \\
     \bottomrule
   \end{tabular}
 \end{center}
-(floating point, not certified; the script is in the repository). In degrees $4$ to $8$ the differences are of the same size as the changes produced by further polishing of a single run, and we cannot distinguish them from incomplete convergence. At $n = 3$, where every functional with Hilbert function $(1,3,3,1)$ is admissible and the forms of border rank at most three form a hypersurface, the best rank-four functional found lies at relative distance about $2 \cdot 10^{-3}$ from the functionals of rank three and improves on the best rank-three value by $3.9 \cdot 10^{-4}$. This suggests, without proving it, that the best rank-three model found for $n = 3$ is not a local maximum in the full family of Gorenstein models with Hilbert function $(1,3,3,1)$, and that already $C_{\mathrm{War}}(3;3,4) > C_{\mathrm{War}}(3;3,3)$ may hold. Our rank-three searches only cover functionals of rank exactly three with linearly independent nodes, not all limits of such functionals, and a proof would in any case require an upper bound for $C_{\mathrm{War}}(3;3,3)$, which lower-bound certificates cannot provide.
+(floating point, not certified; the script is in the repository). In degrees $4$ to $8$ the differences are of the same size as the changes produced by further polishing of a single run, and we cannot distinguish them from incomplete convergence. At $n = 3$ the searches that produced our earlier values $1.25419$ (rank three) and $1.25458$ (rank four) had not converged: a model of Waring rank three with linearly independent nodes reaches $1.25788$. We therefore see no numerical evidence that $C_{\mathrm{War}}(3;3,4) > C_{\mathrm{War}}(3;3,3)$. All values in this table are lower bounds for the suprema over the respective families.
 
 \begin{table}[ht]
   \centering
@@ -634,7 +634,7 @@ In degrees $3 \le n \le 6$ we compared ranks three and four on the Gorenstein mo
   \begin{tabular}{@{}lllllllll@{}}
     \toprule
     $n$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ \\
-    ratio & $1.2313$ & $1.2542$ & $1.2796$ & $1.2994$ & $1.3170$ & $1.3318$ & $1.3445$ & $1.3555$ \\
+    ratio & $1.2313$ & $1.2579$ & $1.2796$ & $1.2994$ & $1.3170$ & $1.3318$ & $1.3445$ & $1.3555$ \\
     \midrule
     $n$ & $10$ & $11$ & $12$ & $13$ & $14$ & $15$ & $16$ & \\
     ratio & $1.3650$ & $1.3732$ & $1.3805$ & $1.3857$ & $1.3855$ & $1.3897$ & $1.3950$ & \\
@@ -714,7 +714,7 @@ This is one reason why our numerical searches are restricted to homogeneous poly
 In this section we prove Theorem~\ref{thm:upper}. Our argument follows the transparent method of Hartz \cite[Sections~2 and 3]{Hartz2025vonNeumann}:
 one decomposes a homogeneous three-variable polynomial into three frequency-localized pieces, and on each piece one substitutes two of the operators via And\^o's inequality
 and handles the remaining variable by a band-limited von Neumann inequality with commuting operator coefficients.
-The numerical reduction from $49\sqrt{6} \approx 120.02$ to $12.11$ comes from using two independent de la Vall\'ee-Poussin cut-offs with steep transition ratios, choosing the widths of the three frequency bands accordingly, and using an explicit binomial factorization on each band.
+The numerical reduction from $49\sqrt{6} \approx 120.02$ to $12.11$ comes from using two independent de la Vall\'ee-Poussin cut-offs with steep transition ratios, choosing the widths of the three frequency bands accordingly, and using on each band Hartz's binomial factorization \cite[proof of Theorem~2.8]{Hartz2025vonNeumann}.
 
 Throughout this section we apply And\^o's inequality \cite{Ando1963pair} in its standard polynomial form: if $T_1,T_2$ are commuting contractions
 on a complex Hilbert space, then $\|q(T_1,T_2)\| \le \sup_{w \in \DD^2} |q(w)|$ for every polynomial $q \in \CC[w_1,w_2]$; see also \cite[Chapter~I]{SzNagy2010Harmonic}.
@@ -766,7 +766,7 @@ To avoid measure-theoretic integration over $\TT$ in the formalization, we state
 \end{proof}
 
 In the notation of \cite[Section~2]{Hartz2025vonNeumann}, Proposition~\ref{prop:factorization} expresses the upper bound $K(m,n) \le \|u\|_2 \|v\|_2$ whenever the convolution of $u$ and $v$ equals $1$ on the interval $[m,n]$; compare \cite[Proposition~2.5 and Remark~2.7]{Hartz2025vonNeumann}.
-To construct good sequences $u$ and $v$ explicitly, we discretize the square-root factorization $h = g^2$ from the proof of \cite[Theorem~2.8]{Hartz2025vonNeumann}, repeating each Taylor coefficient $c_l = 4^{-l}\binom{2l}{l}$ of $(1-z)^{-1/2}$ in blocks of length $m+1$.
+To construct good sequences $u$ and $v$ explicitly, we use the factorization $h = g^2$ from the proof of \cite[Theorem~2.8]{Hartz2025vonNeumann}, which Hartz traces back to Haase; as computed there, it repeats each Taylor coefficient $c_l = 4^{-l}\binom{2l}{l}$ of $(1-z)^{-1/2}$ in blocks of length $m+1$.
 
 \begin{lemma}
   \label{lem:hh}
@@ -887,7 +887,7 @@ Finally, the partial sums $K_q = \sum_{l=0}^{q-1} c_l^2$ are computed exactly fr
   $C(3,n) \le 9K_9 + 4K_3 = 22951233041/2^{30} \approx 21.3750$, where $K_9 = 1886504905/2^{30}$ and $K_3 = 89/64$.
   It is instructive to compare these constants with Hartz's initial explicit estimate $C(3,n) \le 49\sqrt{6} \approx 120.02$ in \cite[Remark~3.6]{Hartz2025vonNeumann}.
   There, the general-$d$ splitting lemma \cite[Lemma~3.3]{Hartz2025vonNeumann} bounds the three pieces by $4S$, $20S$, and $25S$ (summing to $49S$) and applies the simpler constant-block factorization of \cite[Remark~2.7(3)]{Hartz2025vonNeumann}, which gives $K(\lfloor n/6\rfloor, n) \le \sqrt 6$; as Hartz points out, no attempt was made there to optimize the numerical value.
-  The reduction comes from three places: steep transition ratios in Lemma~\ref{lem:dlvp} bring the multiplier weights close to $2$, $2$ and $1$; the $(1-z)^{-1/2}$ block factorization of Lemma~\ref{lem:hh} gives band factors $K_q$ that grow only like $\frac1\pi \log q$; and exploiting homogeneity directly on $p_3$ yields a band in $z_3$ of bounded ratio.
+  The reduction comes from three places: steep transition ratios in Lemma~\ref{lem:dlvp} bring the multiplier weights close to $2$, $2$ and $1$; Hartz's $(1-z)^{-1/2}$ block factorization (Lemma~\ref{lem:hh}) gives band factors $K_q$ that grow only like $\frac1\pi \log q$; and exploiting homogeneity directly on $p_3$ yields a band in $z_3$ of bounded ratio.
   A floating-point search over the parameters $(s_1, s_2, q_1, q_2, q_3)$ of this particular scheme (with the constraint $\frac{s_1}{q_1} + \frac{s_2}{q_2} + \frac{1}{q_3} \le 1$, $q_1, q_2 \le 140$) did not produce values below $12.02$, so substantially smaller uniform bounds would require a different argument; this search is not part of the formalization.
 \end{remark}
 
@@ -978,7 +978,7 @@ Recall that for a nonzero ternary form $F$ of degree $n$ (or equivalently, a non
       Is $\sup_n C_{\mathrm{War}}(3;n,2) < \sup_n C_{\mathrm{War}}(3;n,3)$?
     \item (Rank-three sufficiency) Does $C_{\mathrm{War}}(3;n,3) = C(3,n)$ hold for every $n \ge 1$? If not, determine the smallest degree $n$ for which
       $C_{\mathrm{War}}(3;n,3) < C(3,n)$.
-      Independently of the answer, decide rigorously whether the strict inequality $C_{\mathrm{War}}(3;3,4) > C_{\mathrm{War}}(3;3,3)$, suggested by the floating-point computations of Section~\ref{sec:certificates}, holds; since $C_{\mathrm{War}}(3;3,4) \le C(3,3)$, an affirmative answer would show that rank-three sufficiency fails, in some degree $n \le 3$.
+      Independently of the answer, decide rigorously whether the strict inequality $C_{\mathrm{War}}(3;3,4) > C_{\mathrm{War}}(3;3,3)$ holds; since $C_{\mathrm{War}}(3;3,4) \le C(3,3)$, an affirmative answer would show that rank-three sufficiency fails in degree $3$.
     \item Does $C(3,2) = C_{\mathrm{War}}(3;2,2)$ hold; in other words, is the quadratic tridisc constant attained on four-dimensional models with Hilbert function $(1,2,1)$?
   \end{enumerate}
 \end{problem}
@@ -989,7 +989,7 @@ Recall that for a nonzero ternary form $F$ of degree $n$ (or equivalently, a non
   On the other hand, the floating-point Waring-rank-three model behind Theorem~\ref{thm:main_lower} gives $C_{\mathrm{War}}(3;16,3) \ge 1.3950$ numerically (Table~\ref{tab:numerical}); the certified witness is a Gaussian-rational rounding of this model, and its Waring-rank-three structure is not part of the certificate. Table~\ref{tab:numerical} together with the rank-four computations reported in Section~\ref{sec:certificates} represents the currently available numerical evidence toward part (b).
 \end{remark}
 
-Problem~\ref{prob:waring}(b) is related to, but different from, a question raised by Knese \cite{Knese2025Testing}: whether, for a polynomial of fixed degree, the inequality $\|p(T)\| \le 1$ needs to be tested only on jointly nilpotent tuples of bounded matrix size. Knese leaves this open, and records an observation of Hartz that for the one-variable polynomial $p(z) = (1+z)/2$ nilpotent matrices of all sizes are needed to determine its Agler norm \cite[Remark~1.6]{Knese2025Testing}. Problem~\ref{prob:waring}(b) concerns instead the width of the graded layers of the model (equivalently, the border rank of the dual generator) for homogeneous polynomials in three variables; we are not aware of earlier work on this question.
+Problem~\ref{prob:waring}(b) is related to, but different from, a question raised by Knese \cite{Knese2025Testing}: whether, for a polynomial of fixed degree, the inequality $\|p(T)\| \le 1$ needs to be tested only on jointly nilpotent tuples of bounded matrix size. Knese does not address this question in the main text, but records an observation of Hartz which answers it in the negative: already for the one-variable polynomial $p(z) = (1+z)/2$ nilpotent matrices of all sizes are needed to determine its Agler norm \cite[Remark~1.6]{Knese2025Testing}. Problem~\ref{prob:waring}(b) concerns instead the width of the graded layers of the model (equivalently, the border rank of the dual generator) for homogeneous polynomials in three variables; we are not aware of earlier work on this question.
 
 \begin{problem}[Homogeneous versus inhomogeneous Schur--Agler ratios on $\DD^3$]
   \label{prob:inhom}

@@ -31,7 +31,7 @@ Hartz's one-variable argument, and a norm bound for polynomials in square-zero o
 | $C(3m) \ge (6973/5000)^m$ | `TridiskDegree16Record.deg16_bound_pow_le_vonNeumannConstant` |
 | certificate soundness | `GaussianIntTridiskCertificate.TridiskCert.le_ratio` |
 | $\sup_n C(3,n) \le 12.11$ | `TridiskImprovedConstantAndBridge.norm_triOp_le_improved_numeric` |
-| $\|p(T)\|\le 12.11\sup_{\mathbb D^3}|p|$ for homogeneous $p\in\mathbb C[z_1,z_2,z_3]$ (Hilbert space) | `TridiskImprovedConstantAndBridge.norm_commEval_le_improved_numeric_of_isHomogeneous` |
+| $\|p(T)\|\le 12.11\sup_{\mathbb D^3}\lvert p\rvert$ for homogeneous $p\in\mathbb C[z_1,z_2,z_3]$ (Hilbert space) | `TridiskImprovedConstantAndBridge.norm_commEval_le_improved_numeric_of_isHomogeneous` |
 | open versus closed polydisc | `TridiskImprovedConstantAndBridge.sup_openPolydisk_le_iff_closedPolydisk` |
 | Hilbert-space constant: open versus closed polydisc | `TridiskImprovedConstantAndBridge.vonNeumannRatiosHilbert_eq_openPolydisk` |
 | nilpotent $T_3$: $O(\log k)$ in any degree | `TridiskNilpotentAndFactorizationLowerBound.norm_polyOp_le_of_nilpotent` |

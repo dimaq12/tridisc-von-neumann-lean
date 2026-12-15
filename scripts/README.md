@@ -81,7 +81,8 @@ In degrees 4 to 6 the differences are of the size of the changes produced by fur
 of a single run and cannot be told apart from incomplete convergence. In degree 3 every functional
 has Hilbert function (1,3,3,1); the best stored rank-four functional has a fourth weight of
 relative size about 0.02 and lies at relative distance about 2e-3 from the rank-three
-functionals.
+functionals, and an independent search over linearly independent rank-three nodes reaches 1.25788
+(showing that the stored `d = 3` runs above stopped at a non-global local maximum).
 
 The values are local maxima found numerically; they are lower bounds for the suprema over each
 model class and carry no claim of global optimality.
